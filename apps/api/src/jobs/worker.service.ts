@@ -9,6 +9,7 @@ import {
   type AuditEngineOptions,
   type AuditEngineOutput,
 } from '../services/audit/auditEngine.service';
+import { aiSuggestionService } from '../services/ai/aiSuggestion.service';
 import { billingService } from '../services/billing/billing.service';
 import { logger } from '../utils/logger';
 import { computeBackoffMs } from './scheduler.service';
@@ -153,16 +154,20 @@ export async function processClaimedJob(
     );
     const aiEnabled = PLANS[subscription.planId].aiEnabled;
 
-    if (postReportHook) {
-      try {
-        await postReportHook({ run: job, report, aiEnabled });
-      } catch (aiErr) {
-        // AI generation errors should never fail an already-saved audit report
-        logger.warn('Post-report AI hook failed', {
-          runId: job._id.toString(),
-          error: aiErr instanceof Error ? aiErr.message : String(aiErr),
-        });
-      }
+    const hook =
+      postReportHook ??
+      (async (args) => {
+        await aiSuggestionService.generateAndSaveForRun(args);
+      });
+
+    try {
+      await hook({ run: job, report, aiEnabled });
+    } catch (aiErr) {
+      // AI generation errors should never fail an already-saved audit report
+      logger.warn('Post-report AI hook failed', {
+        runId: job._id.toString(),
+        error: aiErr instanceof Error ? aiErr.message : String(aiErr),
+      });
     }
 
     const finishedAt = new Date();
