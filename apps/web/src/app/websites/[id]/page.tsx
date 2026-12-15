@@ -27,6 +27,7 @@ import { Badge, Card } from '../../../components/ui/Card';
 import { ScoreGauge } from '../../../components/ui/ScoreGauge';
 import { ScoreHistoryChart } from '../../../components/ui/ScoreHistoryChart';
 import { useToast } from '../../../components/ui/Toast';
+import { useAuth } from '../../../context/AuthContext';
 import { ApiClientError, apiRequest } from '../../../lib/apiClient';
 
 interface RunDetailResponse {
@@ -60,6 +61,7 @@ function checkStatusBadge(status: string) {
 export default function WebsiteDetailPage() {
   const params = useParams<{ id: string }>();
   const websiteId = params.id;
+  const { user, loading: authLoading } = useAuth();
   const { pushToast } = useToast();
 
   const [website, setWebsite] = useState<WebsiteDto | null>(null);
@@ -111,9 +113,12 @@ export default function WebsiteDetailPage() {
     }
   }, [websiteId, selectedRunId, loadRunDetail]);
 
+  const userId = user?.id;
   useEffect(() => {
-    void loadAll();
-  }, [loadAll]);
+    if (!authLoading && userId) {
+      void loadAll();
+    }
+  }, [authLoading, userId, loadAll]);
 
   // Poll automatically while a run is queued or running
   const hasInFlightRun = runs.some(

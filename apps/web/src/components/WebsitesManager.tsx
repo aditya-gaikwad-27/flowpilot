@@ -58,7 +58,7 @@ export function WebsitesManager({
 }: {
   onWebsitesLoaded?: (sites: WebsiteDto[], sub: SubscriptionDto | null) => void;
 }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { pushToast } = useToast();
 
   const [websites, setWebsites] = useState<WebsiteDto[]>([]);
@@ -105,9 +105,12 @@ export function WebsitesManager({
     }
   }, [onWebsitesLoaded]);
 
+  const userId = user?.id;
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    if (!authLoading && userId) {
+      void loadData();
+    }
+  }, [authLoading, userId, loadData]);
 
   const openCreateModal = () => {
     setEditingSite(null);

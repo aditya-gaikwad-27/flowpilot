@@ -37,7 +37,7 @@ declare global {
 }
 
 export default function BillingPage() {
-  const { refreshUser } = useAuth();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const { pushToast } = useToast();
 
   const [subscription, setSubscription] = useState<SubscriptionDto | null>(null);
@@ -73,9 +73,12 @@ export default function BillingPage() {
     }
   }, [pushToast]);
 
+  const userId = user?.id;
   useEffect(() => {
-    void loadSubscription();
-  }, [loadSubscription]);
+    if (!authLoading && userId) {
+      void loadSubscription();
+    }
+  }, [authLoading, userId, loadSubscription]);
 
   const loadRazorpayScript = (): Promise<boolean> => {
     return new Promise((resolve) => {
