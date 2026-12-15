@@ -99,7 +99,7 @@ export function Select<T extends string | number = string>({
         aria-expanded={open}
         onClick={() => setOpen((prev) => !prev)}
         onKeyDown={handleTriggerKeyDown}
-        className={`flex w-full items-center justify-between gap-2 rounded-brand border bg-white/95 px-3.5 py-2.5 text-left text-sm shadow-xs transition focus:outline-none ${
+        className={`flex w-full items-center justify-between gap-2 rounded-brand border bg-white px-3.5 py-2.5 text-left text-sm shadow-sm transition focus:outline-none ${
           open
             ? 'border-teal ring-4 ring-teal/15'
             : 'border-surface-border hover:border-navy/30 focus:border-teal focus:ring-4 focus:ring-teal/15'
@@ -130,7 +130,7 @@ export function Select<T extends string | number = string>({
         <ul
           role="listbox"
           aria-labelledby={controlId}
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-xl border border-surface-border bg-white/98 p-1.5 shadow-card-hover backdrop-blur-md"
+          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-xl border border-surface-border bg-white p-1.5 shadow-xl"
         >
           {options.map((option) => {
             const isSelected = option.value === value;
@@ -149,12 +149,12 @@ export function Select<T extends string | number = string>({
                     onChange(option.value);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${
                     option.disabled
-                      ? 'cursor-not-allowed opacity-55'
+                      ? 'cursor-not-allowed bg-surface-page/60 text-ink-muted'
                       : isSelected
-                        ? 'bg-teal-light/85 font-semibold text-navy'
-                        : 'text-ink-primary hover:bg-surface-muted'
+                        ? 'bg-teal-light font-semibold text-navy'
+                        : 'bg-white text-ink-primary hover:bg-surface-muted hover:text-navy'
                   }`}
                 >
                   <div className="min-w-0">

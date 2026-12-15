@@ -31,7 +31,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
 
   return createPortal(
     <div
-      className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-navy-dark/65 p-4 backdrop-blur-sm"
+      className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-navy-dark/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={title}

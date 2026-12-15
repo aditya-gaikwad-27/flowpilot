@@ -14,7 +14,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
     'bg-gradient-to-r from-navy to-navy-mid text-white hover:from-navy-dark hover:to-navy shadow-sm hover:shadow-md',
   secondary:
-    'bg-white text-navy border border-surface-border hover:border-navy/30 hover:bg-surface-muted/70 shadow-xs',
+    'bg-white text-navy border border-surface-border hover:border-navy/30 hover:bg-surface-muted/70 shadow-sm',
   teal:
     'bg-gradient-to-r from-teal to-[#0C95A6] text-white hover:brightness-105 shadow-glow-teal',
   danger:

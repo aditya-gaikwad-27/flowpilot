@@ -196,7 +196,7 @@ export default function HomePage() {
                 }`}
               >
                 {isPopular && (
-                  <span className="absolute -top-3 right-5 rounded-full border border-amber-accent bg-amber-bg px-3 py-0.5 text-xs font-semibold text-status-warning shadow-xs">
+                  <span className="absolute -top-3 right-5 rounded-full border border-amber-accent bg-amber-bg px-3 py-0.5 text-xs font-semibold text-status-warning shadow-sm">
                     Most popular
                   </span>
                 )}

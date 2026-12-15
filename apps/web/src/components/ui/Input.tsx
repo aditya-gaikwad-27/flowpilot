@@ -25,7 +25,7 @@ export function Input({
       </label>
       <input
         id={inputId}
-        className={`w-full rounded-brand border bg-white/95 px-3.5 py-2.5 text-sm text-ink-primary shadow-xs transition placeholder:text-ink-muted/70 focus:border-teal focus:outline-none focus:ring-4 focus:ring-teal/15 ${
+        className={`w-full rounded-brand border bg-white px-3.5 py-2.5 text-sm text-ink-primary shadow-sm transition placeholder:text-ink-muted/70 focus:border-teal focus:outline-none focus:ring-4 focus:ring-teal/15 ${
           error ? 'border-status-danger' : 'border-surface-border hover:border-navy/30'
         } ${className}`}
         {...rest}

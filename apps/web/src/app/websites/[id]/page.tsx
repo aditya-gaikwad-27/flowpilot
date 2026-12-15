@@ -388,7 +388,7 @@ export default function WebsiteDetailPage() {
                   {suggestions.suggestions.map((item, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-surface-border bg-white p-4 shadow-xs transition hover:shadow-card"
+                      className="rounded-xl border border-surface-border bg-white p-4 shadow-sm transition hover:shadow-card"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge tone="navy">{item.category}</Badge>

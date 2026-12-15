@@ -155,10 +155,10 @@ export function AppShell({
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-navy-dark/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-navy-dark/70 backdrop-blur-sm"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 flex w-68 flex-col bg-gradient-to-b from-navy-dark to-[#142B52] text-white shadow-2xl">
+          <aside className="relative z-10 flex w-64 flex-col bg-gradient-to-b from-navy-dark to-[#142B52] text-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <LogoMark size={28} />
@@ -198,7 +198,7 @@ export function AppShell({
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileNavOpen(true)}
-              className="rounded-xl border border-surface-border bg-white p-2 text-navy shadow-xs hover:bg-surface-muted md:hidden"
+              className="rounded-xl border border-surface-border bg-white p-2 text-navy shadow-sm hover:bg-surface-muted md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -229,7 +229,7 @@ export function AppShell({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-white px-2.5 py-1.5 text-xs font-medium text-navy shadow-xs transition hover:border-red-200 hover:bg-red-50 hover:text-status-danger"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-white px-2.5 py-1.5 text-xs font-medium text-navy shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-status-danger"
             >
               <LogOut className="h-3.5 w-3.5" />
               <span>Sign out</span>

@@ -11,7 +11,7 @@ export function ScoreHistoryChart({ runs }: { runs: AuditRunDto[] }) {
   if (completed.length < 2) {
     return (
       <div className="flex h-44 flex-col items-center justify-center rounded-xl border border-dashed border-surface-border bg-subtle-grid px-4 text-center">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-light text-teal shadow-xs">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-light text-teal shadow-sm">
           <LineChart className="h-5 w-5" />
         </div>
         <p className="mt-2.5 text-sm font-semibold text-navy">

@@ -252,7 +252,7 @@ export default function BillingPage() {
     <AppShell eyebrow="Subscription & Limits" title="Billing & Plans">
       <div className="space-y-6">
         {/* Amber Test Mode Banner */}
-        <div className="flex items-start gap-3 rounded-xl border border-amber-accent/60 bg-amber-bg/90 p-4 text-xs text-ink-primary shadow-xs">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-accent/60 bg-amber-bg/90 p-4 text-xs text-ink-primary shadow-sm">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning" />
           <div className="space-y-1">
             <p className="font-semibold text-navy">
