@@ -68,7 +68,10 @@ export function AppShell({
   const plan = PLANS[user.planId];
 
   const renderNavLinks = (onNavigate?: () => void) => (
-    <nav className="mt-6 flex-1 space-y-1.5 px-3" aria-label="Primary navigation">
+    <nav
+      className="mt-6 flex-1 space-y-1.5 overflow-y-auto px-3"
+      aria-label="Primary navigation"
+    >
       {navItems.map((item) => {
         const active =
           pathname === item.href ||
@@ -101,8 +104,8 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-surface-page text-ink-primary">
-      {/* Desktop Futuristic Navy Sidebar */}
-      <aside className="relative hidden w-64 shrink-0 flex-col overflow-hidden bg-gradient-to-b from-navy-dark via-[#112447] to-[#142B52] text-white md:flex">
+      {/* Desktop Fixed Futuristic Navy Sidebar */}
+      <aside className="hidden w-64 shrink-0 flex-col overflow-hidden bg-gradient-to-b from-navy-dark via-[#112447] to-[#142B52] text-white md:sticky md:top-0 md:flex md:h-screen">
         <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-30" />
         <div className="relative z-10 flex h-full flex-col">
           <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
@@ -211,7 +214,7 @@ export function AppShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3">
             <Link href="/billing">
               <Badge tone={user.planId === 'free' ? 'warning' : 'teal'}>
                 {plan.name} Plan
@@ -223,6 +226,14 @@ export function AppShell({
               </span>
               <span>{user.email}</span>
             </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-white px-2.5 py-1.5 text-xs font-medium text-navy shadow-xs transition hover:border-red-200 hover:bg-red-50 hover:text-status-danger"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span>Sign out</span>
+            </button>
           </div>
         </header>
 
