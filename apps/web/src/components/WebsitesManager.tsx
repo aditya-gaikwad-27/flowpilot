@@ -28,6 +28,7 @@ import { Badge, Card } from './ui/Card';
 import { Button } from './ui/Button';
 import { Input } from './ui/Input';
 import { Modal } from './ui/Modal';
+import { Select } from './ui/Select';
 import { getScoreLabel } from './ui/ScoreGauge';
 import { useToast } from './ui/Toast';
 
@@ -619,39 +620,26 @@ export function WebsitesManager({
             value={formUrl}
             onChange={(e) => setFormUrl(e.target.value)}
           />
-          <div className="space-y-1">
-            <label
-              htmlFor="schedule-select"
-              className="block text-xs font-semibold uppercase tracking-wide text-navy"
-            >
-              Audit Schedule ({currentPlan.name} Plan)
-            </label>
-            <select
-              id="schedule-select"
-              value={formSchedule}
-              onChange={(e) =>
-                setFormSchedule(Number(e.target.value) as ScheduleIntervalMinutes)
-              }
-              className="w-full rounded-brand border border-surface-border bg-white px-3 py-2 text-sm text-ink-primary focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/25"
-            >
-              {SCHEDULE_OPTIONS.map((opt) => {
-                const allowed = isScheduleAllowedForPlan(
-                  currentPlanId,
-                  opt.minutes
-                );
-                return (
-                  <option
-                    key={opt.minutes}
-                    value={opt.minutes}
-                    disabled={!allowed}
-                  >
-                    {opt.label}
-                    {!allowed ? ` (Requires ${PLANS[opt.minPlan].name})` : ''}
-                  </option>
-                );
-              })}
-            </select>
-          </div>
+          <Select<ScheduleIntervalMinutes>
+            id="schedule-select"
+            label={`Audit Schedule (${currentPlan.name} Plan)`}
+            value={formSchedule}
+            onChange={setFormSchedule}
+            options={SCHEDULE_OPTIONS.map((opt) => {
+              const allowed = isScheduleAllowedForPlan(
+                currentPlanId,
+                opt.minutes
+              );
+              return {
+                value: opt.minutes,
+                label: opt.label,
+                disabled: !allowed,
+                badge: !allowed
+                  ? `Requires ${PLANS[opt.minPlan].name}`
+                  : undefined,
+              };
+            })}
+          />
 
           {formError && (
             <p className="rounded-brand border border-red-200 bg-red-50 px-3 py-2 text-xs text-status-danger">

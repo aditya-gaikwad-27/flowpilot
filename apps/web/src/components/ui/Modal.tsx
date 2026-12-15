@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -11,6 +12,12 @@ interface ModalProps {
 }
 
 export function Modal({ open, onClose, title, children }: ModalProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => {
@@ -20,17 +27,17 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
     return () => window.removeEventListener('keydown', handler);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-navy-dark/65 p-4 backdrop-blur-sm"
+      className="!mt-0 fixed inset-0 z-50 flex items-center justify-center bg-navy-dark/65 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-surface-border bg-surface-card shadow-2xl">
-        <div className="flex items-center justify-between border-b border-surface-border bg-surface-page/70 px-6 py-4">
+      <div className="w-full max-w-lg rounded-2xl border border-surface-border bg-surface-card shadow-2xl">
+        <div className="flex items-center justify-between rounded-t-2xl border-b border-surface-border bg-surface-page/75 px-6 py-4">
           <h3 className="text-base font-semibold text-navy">{title}</h3>
           <button
             type="button"
@@ -43,6 +50,7 @@ export function Modal({ open, onClose, title, children }: ModalProps) {
         </div>
         <div className="p-6">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
