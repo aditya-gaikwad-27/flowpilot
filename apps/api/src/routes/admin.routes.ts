@@ -9,3 +9,4 @@ adminRouter.use(asyncHandler(requireAuth), requireRole('admin'));
 
 adminRouter.get('/users', asyncHandler(adminController.listUsers));
 adminRouter.patch('/users/:id/status', asyncHandler(adminController.updateUserStatus));
+adminRouter.get('/overview', asyncHandler(adminController.overview));

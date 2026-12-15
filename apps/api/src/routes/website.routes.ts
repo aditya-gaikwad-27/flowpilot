@@ -1,7 +1,9 @@
 import { Router } from 'express';
 import { createWebsiteSchema, updateWebsiteSchema } from '@flowpilot/shared';
+import { runController } from '../controllers/run.controller';
 import { websiteController } from '../controllers/website.controller';
 import { requireAuth } from '../middleware/auth.middleware';
+import { auditTriggerRateLimiter } from '../middleware/rateLimit';
 import { validateBody } from '../middleware/validate';
 import { asyncHandler } from '../utils/asyncHandler';
 
@@ -23,4 +25,10 @@ websiteRouter.patch(
 );
 websiteRouter.post('/:id/pause', asyncHandler(websiteController.pause));
 websiteRouter.post('/:id/resume', asyncHandler(websiteController.resume));
+websiteRouter.post(
+  '/:id/run-now',
+  auditTriggerRateLimiter,
+  asyncHandler(runController.runNow)
+);
+websiteRouter.get('/:id/runs', asyncHandler(runController.listWebsiteRuns));
 websiteRouter.delete('/:id', asyncHandler(websiteController.remove));

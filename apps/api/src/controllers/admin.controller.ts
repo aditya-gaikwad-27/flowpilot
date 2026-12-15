@@ -1,8 +1,13 @@
 import type { Response } from 'express';
 import { z } from 'zod';
+import { toAuditRunDto } from '../jobs/scheduler.service';
 import type { AuthenticatedRequest } from '../middleware/auth.middleware';
+import { AuditRunModel } from '../models/AuditRun.model';
+import { UserModel } from '../models/User.model';
+import { WebsiteModel } from '../models/Website.model';
 import { authTokenRepository } from '../repositories/authToken.repository';
 import { toPublicUser, userRepository } from '../repositories/user.repository';
+import { toWebsiteDto } from '../repositories/website.repository';
 import { AppError, sendSuccess } from '../utils/apiResponse';
 
 const updateUserStatusSchema = z.object({
@@ -49,5 +54,46 @@ export const adminController = {
     }
 
     sendSuccess(res, { user: toPublicUser(updated) });
+  },
+
+  async overview(_req: AuthenticatedRequest, res: Response): Promise<void> {
+    const [
+      totalUsers,
+      disabledUsers,
+      totalWebsites,
+      activeWebsites,
+      totalRuns,
+      queuedRuns,
+      runningRuns,
+      failedRuns,
+      recentWebsites,
+      recentRuns,
+    ] = await Promise.all([
+      UserModel.countDocuments(),
+      UserModel.countDocuments({ isDisabled: true }),
+      WebsiteModel.countDocuments(),
+      WebsiteModel.countDocuments({ status: 'active' }),
+      AuditRunModel.countDocuments(),
+      AuditRunModel.countDocuments({ status: 'queued' }),
+      AuditRunModel.countDocuments({ status: 'running' }),
+      AuditRunModel.countDocuments({ status: 'failed' }),
+      WebsiteModel.find().sort({ createdAt: -1 }).limit(20),
+      AuditRunModel.find().sort({ createdAt: -1 }).limit(20),
+    ]);
+
+    sendSuccess(res, {
+      stats: {
+        totalUsers,
+        disabledUsers,
+        totalWebsites,
+        activeWebsites,
+        totalRuns,
+        queuedRuns,
+        runningRuns,
+        failedRuns,
+      },
+      recentWebsites: recentWebsites.map(toWebsiteDto),
+      recentRuns: recentRuns.map(toAuditRunDto),
+    });
   },
 };

@@ -1,10 +1,16 @@
 import { createApp } from './app';
 import { connectDatabase, disconnectDatabase } from './config/db';
 import { env } from './config/env';
+import { startBackgroundWorker, type WorkerHandle } from './jobs/workerRunner';
 import { logger } from './utils/logger';
 
 async function bootstrap() {
   await connectDatabase(env.MONGODB_URI);
+
+  let workerHandle: WorkerHandle | null = null;
+  if (env.ENABLE_WORKER && env.NODE_ENV !== 'test') {
+    workerHandle = startBackgroundWorker();
+  }
 
   const app = createApp();
   const server = app.listen(env.PORT, () => {
@@ -17,6 +23,7 @@ async function bootstrap() {
 
   const shutdown = async (signal: string) => {
     logger.info('Shutting down gracefully', { signal });
+    workerHandle?.stop();
     server.close(async () => {
       await disconnectDatabase();
       process.exit(0);
