@@ -379,144 +379,218 @@ export function WebsitesManager({
           </Button>
         </Card>
       ) : (
-        <Card className="overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left text-sm">
-              <thead>
-                <tr className="bg-navy text-xs font-semibold uppercase tracking-wider text-white">
-                  <th className="px-4 py-3">Website</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Schedule</th>
-                  <th className="px-4 py-3">Last Score</th>
-                  <th className="px-4 py-3">Last Run</th>
-                  <th className="px-4 py-3">Next Audit</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {websites.map((site, idx) => {
-                  const isOptimistic = site.id.startsWith('optimistic_');
-                  const scoreMeta =
-                    site.lastScore !== null
-                      ? getScoreLabel(site.lastScore)
-                      : null;
-
-                  return (
-                    <tr
-                      key={site.id}
-                      className={`border-t border-surface-border transition hover:bg-teal-light/30 ${
-                        idx % 2 === 1 ? 'bg-surface-muted' : 'bg-surface-card'
-                      }`}
+        <>
+          {/* Mobile Stacked Cards */}
+          <div className="space-y-3 md:hidden">
+            {websites.map((site) => {
+              const isOptimistic = site.id.startsWith('optimistic_');
+              const scoreMeta =
+                site.lastScore !== null ? getScoreLabel(site.lastScore) : null;
+              return (
+                <Card key={site.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <Link
+                        href={isOptimistic ? '#' : `/websites/${site.id}`}
+                        className="font-semibold text-navy hover:text-teal hover:underline"
+                      >
+                        {site.name}
+                      </Link>
+                      <p className="mt-1 truncate rounded bg-mono-bg px-1.5 py-0.5 font-mono text-xs text-mono-text">
+                        {site.normalizedUrl}
+                      </p>
+                    </div>
+                    {statusBadge(site.status)}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+                    {runStatusBadge(site.lastRunStatus)}
+                    {site.lastScore !== null && scoreMeta && (
+                      <span
+                        className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold ${scoreMeta.bgTint}`}
+                      >
+                        {site.lastScore}/100 · {scoreMeta.label}
+                      </span>
+                    )}
+                    <span>Every {site.scheduleIntervalMinutes}m</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <Link
+                      href={`/websites/${site.id}`}
+                      className="rounded-brand border border-surface-border bg-white px-2.5 py-1.5 text-xs font-medium text-navy"
                     >
-                      <td className="px-4 py-3">
-                        <Link
-                          href={isOptimistic ? '#' : `/websites/${site.id}`}
-                          className="font-semibold text-navy hover:text-teal hover:underline"
-                        >
-                          {site.name}
-                        </Link>
-                        <div className="mt-1">
-                          <span className="inline-block rounded bg-mono-bg px-1.5 py-0.5 font-mono text-xs text-mono-text">
-                            {site.normalizedUrl}
-                          </span>
-                        </div>
-                      </td>
-                      <td className="px-4 py-3">{statusBadge(site.status)}</td>
-                      <td className="px-4 py-3 text-xs text-ink-secondary">
-                        Every {site.scheduleIntervalMinutes} min
-                      </td>
-                      <td className="px-4 py-3">
-                        {site.lastScore !== null && scoreMeta ? (
-                          <span
-                            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ${scoreMeta.bgTint}`}
-                          >
-                            {site.lastScore}/100 · {scoreMeta.label}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-ink-muted">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {runStatusBadge(site.lastRunStatus)}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-ink-secondary">
-                        {site.nextRunAt
-                          ? new Date(site.nextRunAt).toLocaleString()
-                          : 'Paused'}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center justify-end gap-1.5">
-                          <Link
-                            href={`/websites/${site.id}`}
-                            aria-label={`Inspect ${site.name}`}
-                            className="rounded-brand border border-surface-border bg-white px-2.5 py-1.5 text-xs font-medium text-navy hover:bg-surface-muted"
-                          >
-                            <span className="inline-flex items-center gap-1">
-                              Report
-                              <ExternalLink className="h-3 w-3" />
-                            </span>
-                          </Link>
-                          <Button
-                            size="sm"
-                            variant="teal"
-                            disabled={isOptimistic || site.status !== 'active'}
-                            onClick={() => void handleRunNow(site)}
-                            aria-label={`Run audit now for ${site.name}`}
-                            title={
-                              site.status !== 'active'
-                                ? 'Resume site before running'
-                                : 'Run audit now'
-                            }
-                          >
-                            <Zap className="h-3.5 w-3.5" />
-                            Run
-                          </Button>
-                          <button
-                            type="button"
-                            disabled={isOptimistic}
-                            aria-label={`Edit ${site.name}`}
-                            onClick={() => openEditModal(site)}
-                            className="rounded-brand border border-surface-border p-1.5 text-ink-secondary hover:bg-surface-muted hover:text-navy"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                          <button
-                            type="button"
-                            disabled={
-                              isOptimistic || site.status === 'paused_by_plan'
-                            }
-                            aria-label={
-                              site.status === 'active'
-                                ? `Pause ${site.name}`
-                                : `Resume ${site.name}`
-                            }
-                            onClick={() => void handleTogglePause(site)}
-                            className="rounded-brand border border-surface-border p-1.5 text-ink-secondary hover:bg-surface-muted hover:text-navy disabled:opacity-40"
-                          >
-                            {site.status === 'active' ? (
-                              <Pause className="h-3.5 w-3.5" />
-                            ) : (
-                              <Play className="h-3.5 w-3.5" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isOptimistic}
-                            aria-label={`Delete ${site.name}`}
-                            onClick={() => setDeleteTarget(site)}
-                            className="rounded-brand border border-surface-border p-1.5 text-status-danger hover:bg-red-50"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                      Report
+                    </Link>
+                    <Button
+                      size="sm"
+                      variant="teal"
+                      disabled={isOptimistic || site.status !== 'active'}
+                      onClick={() => void handleRunNow(site)}
+                    >
+                      <Zap className="h-3.5 w-3.5" />
+                      Run
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={isOptimistic || site.status === 'paused_by_plan'}
+                      onClick={() => void handleTogglePause(site)}
+                    >
+                      {site.status === 'active' ? 'Pause' : 'Resume'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="danger"
+                      disabled={isOptimistic}
+                      onClick={() => setDeleteTarget(site)}
+                    >
+                      Delete
+                    </Button>
+                  </div>
+                </Card>
+              );
+            })}
           </div>
-        </Card>
+
+          {/* Desktop Table */}
+          <Card className="hidden overflow-hidden md:block">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-navy text-[11px] font-semibold uppercase tracking-wider text-white">
+                    <th className="px-3 py-3">Website</th>
+                    <th className="px-3 py-3">Status</th>
+                    <th className="px-3 py-3">Schedule</th>
+                    <th className="px-3 py-3">Score</th>
+                    <th className="px-3 py-3">Last Run</th>
+                    <th className="px-3 py-3">Next Audit</th>
+                    <th className="px-3 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {websites.map((site, idx) => {
+                    const isOptimistic = site.id.startsWith('optimistic_');
+                    const scoreMeta =
+                      site.lastScore !== null
+                        ? getScoreLabel(site.lastScore)
+                        : null;
+
+                    return (
+                      <tr
+                        key={site.id}
+                        className={`border-t border-surface-border transition hover:bg-teal-light/30 ${
+                          idx % 2 === 1 ? 'bg-surface-muted' : 'bg-surface-card'
+                        }`}
+                      >
+                        <td className="max-w-[180px] px-3 py-3">
+                          <Link
+                            href={isOptimistic ? '#' : `/websites/${site.id}`}
+                            className="block truncate font-semibold text-navy hover:text-teal hover:underline"
+                          >
+                            {site.name}
+                          </Link>
+                          <div className="mt-1">
+                            <span className="inline-block max-w-full truncate rounded bg-mono-bg px-1.5 py-0.5 font-mono text-[11px] text-mono-text">
+                              {site.normalizedUrl}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3">{statusBadge(site.status)}</td>
+                        <td className="px-3 py-3 whitespace-nowrap text-ink-secondary">
+                          {site.scheduleIntervalMinutes}m
+                        </td>
+                        <td className="px-3 py-3">
+                          {site.lastScore !== null && scoreMeta ? (
+                            <span
+                              className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${scoreMeta.bgTint}`}
+                            >
+                              {site.lastScore}/100 · {scoreMeta.label}
+                            </span>
+                          ) : (
+                            <span className="text-ink-muted">—</span>
+                          )}
+                        </td>
+                        <td className="px-3 py-3">
+                          {runStatusBadge(site.lastRunStatus)}
+                        </td>
+                        <td className="px-3 py-3 whitespace-nowrap text-[11px] text-ink-secondary">
+                          {site.nextRunAt
+                            ? new Date(site.nextRunAt).toLocaleDateString()
+                            : 'Paused'}
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="flex items-center justify-end gap-1">
+                            <Link
+                              href={`/websites/${site.id}`}
+                              aria-label={`Inspect ${site.name}`}
+                              className="rounded-brand border border-surface-border bg-white px-2 py-1 text-[11px] font-medium text-navy hover:bg-surface-muted"
+                            >
+                              <span className="inline-flex items-center gap-1">
+                                Report
+                                <ExternalLink className="h-3 w-3" />
+                              </span>
+                            </Link>
+                            <Button
+                              size="sm"
+                              variant="teal"
+                              disabled={isOptimistic || site.status !== 'active'}
+                              onClick={() => void handleRunNow(site)}
+                              aria-label={`Run audit now for ${site.name}`}
+                              title={
+                                site.status !== 'active'
+                                  ? 'Resume site before running'
+                                  : 'Run audit now'
+                              }
+                            >
+                              <Zap className="h-3 w-3" />
+                              Run
+                            </Button>
+                            <button
+                              type="button"
+                              disabled={isOptimistic}
+                              aria-label={`Edit ${site.name}`}
+                              onClick={() => openEditModal(site)}
+                              className="rounded-brand border border-surface-border p-1 text-ink-secondary hover:bg-surface-muted hover:text-navy"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={
+                                isOptimistic || site.status === 'paused_by_plan'
+                              }
+                              aria-label={
+                                site.status === 'active'
+                                  ? `Pause ${site.name}`
+                                  : `Resume ${site.name}`
+                              }
+                              onClick={() => void handleTogglePause(site)}
+                              className="rounded-brand border border-surface-border p-1 text-ink-secondary hover:bg-surface-muted hover:text-navy disabled:opacity-40"
+                            >
+                              {site.status === 'active' ? (
+                                <Pause className="h-3.5 w-3.5" />
+                              ) : (
+                                <Play className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isOptimistic}
+                              aria-label={`Delete ${site.name}`}
+                              onClick={() => setDeleteTarget(site)}
+                              className="rounded-brand border border-surface-border p-1 text-status-danger hover:bg-red-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
       )}
 
       {/* Add / Edit Website Modal */}

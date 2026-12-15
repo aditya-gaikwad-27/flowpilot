@@ -162,14 +162,49 @@ export default function AdminPage() {
             </div>
           )}
 
-          {/* Users Table */}
+          {/* Users Cards (Mobile) + Table (Desktop) */}
           <Card className="overflow-hidden">
             <div className="border-b border-surface-border px-5 py-4">
               <h2 className="text-base font-semibold text-navy">
                 User Accounts ({users.length})
               </h2>
             </div>
-            <div className="overflow-x-auto">
+            <div className="divide-y divide-surface-border md:hidden">
+              {users.map((u) => (
+                <div key={u.id} className="space-y-2 p-4 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-navy">{u.name}</p>
+                      <p className="text-ink-secondary">{u.email}</p>
+                    </div>
+                    <Badge tone={u.isDisabled ? 'danger' : 'success'}>
+                      {u.isDisabled ? 'Disabled' : 'Active'}
+                    </Badge>
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="flex items-center gap-2">
+                      <Badge tone={u.role === 'admin' ? 'navy' : 'neutral'}>
+                        {u.role}
+                      </Badge>
+                      <span className="capitalize text-ink-secondary">
+                        {u.planId}
+                      </span>
+                    </div>
+                    {u.id !== user?.id && (
+                      <Button
+                        size="sm"
+                        variant={u.isDisabled ? 'teal' : 'danger'}
+                        loading={togglingId === u.id}
+                        onClick={() => void toggleUserDisabled(u)}
+                      >
+                        {u.isDisabled ? 'Enable' : 'Disable'}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
                   <tr className="bg-navy text-white">

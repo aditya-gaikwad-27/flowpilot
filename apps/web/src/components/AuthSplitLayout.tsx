@@ -13,9 +13,9 @@ export function AuthSplitLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
+    <div className="grid min-h-screen md:grid-cols-2">
       {/* Left Brand Panel */}
-      <div className="flex flex-col justify-between bg-gradient-to-br from-navy to-teal p-8 text-white lg:p-12">
+      <div className="flex flex-col justify-between bg-gradient-to-br from-navy to-teal p-8 text-white md:p-10 lg:p-12">
         <div>
           <Link href="/" className="inline-flex items-center gap-3">
             <LogoMark size={36} />

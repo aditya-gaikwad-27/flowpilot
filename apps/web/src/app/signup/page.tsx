@@ -20,9 +20,10 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const justSignedUpRef = React.useRef(false);
 
   useEffect(() => {
-    if (user) {
+    if (user && !justSignedUpRef.current) {
       router.replace('/dashboard');
     }
   }, [user, router]);
@@ -32,10 +33,12 @@ export default function SignupPage() {
     setError('');
     setSubmitting(true);
     try {
+      justSignedUpRef.current = true;
       await signup(name, email, password);
       pushToast('Account created! Choose a plan or add your first site.', 'success');
       router.push('/billing');
     } catch (err) {
+      justSignedUpRef.current = false;
       const msg =
         err instanceof ApiClientError ? err.message : 'Unable to create account';
       setError(msg);

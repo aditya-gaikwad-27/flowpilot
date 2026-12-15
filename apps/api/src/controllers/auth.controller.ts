@@ -8,7 +8,9 @@ import { sendSuccess } from '../utils/apiResponse';
 export const REFRESH_COOKIE_NAME = 'fp_refresh_token';
 
 function refreshCookieOptions(): CookieOptions {
-  const isProdSecure = env.COOKIE_SECURE || env.NODE_ENV === 'production';
+  const isProdSecure =
+    env.COOKIE_SECURE ||
+    (env.NODE_ENV === 'production' && env.FRONTEND_URL.startsWith('https://'));
   return {
     httpOnly: true,
     secure: isProdSecure,
