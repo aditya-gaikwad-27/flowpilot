@@ -1,0 +1,198 @@
+# FlowPilot — Automated Website Audit & AI Optimization SaaS
+
+FlowPilot is a full-stack TypeScript MERN subscription SaaS built with **Next.js (App Router)**, **Express**, **MongoDB/Mongoose**, a **MongoDB-backed background job queue**, **Razorpay test-mode + mock billing**, a **live HTTP/Cheerio audit engine**, and **free-tier AI suggestions with deterministic fallback**.
+
+---
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+  User["Browser (Next.js App Router)"] -->|"JWT in memory + httpOnly refresh cookie"| API["Express REST API (/api/v1)"]
+  API -->|"Mongoose"| Mongo[("MongoDB / Atlas M0")]
+  API -->|"Checkout / Webhook"| Billing["BillingProvider (Razorpay Test / Mock)"]
+  Cron["node-cron Scheduler (1m tick)"] -->|"Enqueue due + recover stale"| Mongo
+  Worker["Background Worker Loop"] -->|"Atomic claim (Business priority first)"| Mongo
+  Worker -->|"SSRF-guarded crawl + robots.txt"| Target["Live Public Website"]
+  Worker -->|"Structured report JSON"| AI["AIProvider (Groq / Gemini / OpenRouter / Rule Fallback)"]
+  AI -->|"Save AISuggestion"| Mongo
+```
+
+---
+
+## Local Setup (< 10 Minutes)
+
+### Prerequisites
+- **Node.js** `>= 20` (tested on Node 22 / 26)
+- **npm** `>= 10`
+- **MongoDB**: either Docker (`docker compose up -d`) OR a local `mongod` instance OR a free **MongoDB Atlas M0** connection string.
+
+### 1. Install Dependencies & Build Shared Package
+```bash
+git clone <your-repo-url>
+cd FlowPilot
+cp .env.example .env
+npm install
+npm run build:shared
+```
+
+### 2. Start Local MongoDB (Docker)
+```bash
+docker compose up -d
+```
+*(Or set `MONGODB_URI` in `.env` to your MongoDB Atlas M0 URI or local `mongod` URI.)*
+
+### 3. Seed Demo Data
+Creates an admin user, a demo user on Pro plan, and one real website (`https://example.com`) with **no fabricated audit reports**:
+```bash
+npm run seed
+```
+
+### 4. Run Development Servers
+In two terminals (or run `ENABLE_WORKER=true` in the API process as configured in `.env.example`):
+```bash
+# Terminal 1: Express API + embedded scheduler/worker (http://localhost:4000)
+npm run dev:api
+
+# Terminal 2: Next.js Frontend (http://localhost:3000)
+npm run dev:web
+```
+*(To run the background worker as a separate process, set `ENABLE_WORKER=false` in `.env` and run `npm run worker` in a third terminal.)*
+
+---
+
+## Seeded Test Accounts (Local Dev / Assessment Only)
+
+| Role | Email | Password | Plan |
+| --- | --- | --- | --- |
+| Demo User | `demo@flowpilot.local` | `DemoPass123!` | Pro |
+| Admin | `admin@flowpilot.local` | `AdminPass123!` | Business |
+
+---
+
+## Billing & AI Modes (Zero-Cost / Zero-Key Ready)
+
+### Payment Testing
+- **Mock Mode (Default when `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` are blank)**:
+  1. Sign in and visit **Billing & Plan** (`/billing`).
+  2. Click **Subscribe to Pro** or **Subscribe to Business**.
+  3. A **Mock Test-Mode Checkout** modal opens with **Simulate Payment Success** and **Simulate Payment Failure** buttons—both emit signed webhook payloads processed by the exact same server-side webhook handler.
+- **Razorpay Test Mode (Optional)**:
+  1. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in `.env` from your Razorpay Test Dashboard.
+  2. Checkout opens the hosted Razorpay test modal; callbacks are verified via HMAC SHA-256 and webhooks at `POST /api/v1/billing/webhook` verify `X-Razorpay-Signature`.
+
+### AI Suggestions
+- Set any free-tier key (`GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENROUTER_API_KEY`) in `.env` and set `AI_PROVIDER=auto`.
+- If no AI key is provided (or if an external provider fails/rate-limits), FlowPilot automatically uses `RuleBasedFallbackProvider`, generating structured steps from the saved audit issues and labelling them clearly in the UI as **Rule-based analysis (fallback)**.
+- Free-plan users see the full audit report and an upgrade prompt; AI suggestions are blocked server-side on the Free plan.
+
+---
+
+## Environment Variables
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `NODE_ENV` | `development` | `development`, `test`, or `production` |
+| `PORT` | `4000` | Express API port |
+| `FRONTEND_URL` | `http://localhost:3000` | Allowed CORS & CSRF origin |
+| `MONGODB_URI` | `mongodb://localhost:27017/flowpilot` | Local MongoDB or Atlas M0 URI |
+| `JWT_ACCESS_SECRET` | dev default | 32+ char secret for access JWTs |
+| `JWT_REFRESH_SECRET` | dev default | 32+ char secret for refresh config |
+| `JWT_ACCESS_EXPIRES_IN` | `15m` | Access token TTL |
+| `JWT_REFRESH_EXPIRES_DAYS` | `7` | Refresh cookie & DB TTL |
+| `COOKIE_SECURE` | `false` | Set `true` in HTTPS production (`SameSite=None; Secure`) |
+| `ENABLE_WORKER` | `true` | Run scheduler/worker inside API process |
+| `WORKER_POLL_INTERVAL_MS` | `5000` | Worker queue poll interval |
+| `JOB_LOCK_TTL_MS` | `180000` | Stale job lock expiration |
+| `JOB_MAX_ATTEMPTS` | `3` | Max retry attempts with exponential backoff |
+| `RAZORPAY_KEY_ID` | `""` | Optional Razorpay test key ID |
+| `RAZORPAY_KEY_SECRET` | `""` | Optional Razorpay test key secret |
+| `RAZORPAY_WEBHOOK_SECRET` | `""` | Optional Razorpay webhook HMAC secret |
+| `AI_PROVIDER` | `auto` | `auto`, `groq`, `gemini`, `openrouter`, or `fallback` |
+| `GROQ_API_KEY` | `""` | Optional Groq free API key |
+| `GEMINI_API_KEY` | `""` | Optional Google Gemini free API key |
+| `OPENROUTER_API_KEY` | `""` | Optional OpenRouter free API key |
+| `PAGESPEED_API_KEY` | `""` | Optional Google PageSpeed Insights key |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:4000/api/v1` | Frontend API base URL |
+
+---
+
+## Verification Commands
+
+```bash
+npm run build:shared
+npm run lint
+npm run typecheck
+npm test          # Uses mongodb-memory-server + local HTTP fixture servers (no external network/keys)
+npm run build
+```
+
+---
+
+## Free-Tier Deployment Guide
+
+### 1. Database — MongoDB Atlas M0 (Free)
+1. Create a free M0 cluster on MongoDB Atlas and allow network access (`0.0.0.0/0` for Render/Railway dynamic IPs).
+2. Copy the SRV connection string into `MONGODB_URI`.
+
+### 2. Backend — Render (Free Web Service)
+A `render.yaml` Blueprint is included at the repository root:
+- **Build Command**: `npm ci && npm run build:shared && npm run build --workspace=apps/api`
+- **Start Command**: `npm run start --workspace=apps/api`
+- **Health Check Path**: `/api/v1/health`
+- **Env Vars**: `NODE_ENV=production`, `ENABLE_WORKER=true`, `COOKIE_SECURE=true`, `MONGODB_URI`, `FRONTEND_URL` (your Vercel URL), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (+ optional Razorpay/AI keys).
+- *Note*: Free Render web services sleep after 15 minutes of inactivity; FlowPilot automatically recovers stale locks and coalesces overdue schedules into a single catch-up audit on wake-up, so exact 15-minute timing is best-effort on free tiers.
+
+### 3. Frontend — Vercel (Hobby Free Tier)
+1. Import the GitHub repository in Vercel and set **Root Directory** to `apps/web` (config provided in `apps/web/vercel.json`).
+2. Set `NEXT_PUBLIC_API_URL` to `https://<your-render-service>.onrender.com/api/v1`.
+3. Deploy and set `FRONTEND_URL` on Render to the deployed Vercel origin.
+
+---
+
+## API Overview (`/api/v1`)
+
+- **Health**: `GET /health`, `GET /ready`
+- **Auth**: `POST /auth/signup`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `GET /auth/dev-outbox` (non-prod only)
+- **Billing**: `GET /billing/plans`, `GET /billing/my-subscription`, `POST /billing/checkout`, `POST /billing/change-plan`, `POST /billing/cancel`, `POST /billing/mock/complete`, `POST /billing/razorpay/verify`, `POST /billing/webhook`
+- **Websites & Runs**: `GET/POST /websites`, `GET/PATCH/DELETE /websites/:id`, `POST /websites/:id/pause`, `POST /websites/:id/resume`, `POST /websites/:id/run-now`, `GET /websites/:id/runs`, `GET /runs/:runId`
+- **Admin**: `GET /admin/users`, `PATCH /admin/users/:id/status`, `GET /admin/overview`
+
+---
+
+## Project Structure
+
+```text
+FlowPilot/
+├── apps/
+│   ├── api/                 # Express API, Mongoose models, audit crawler, scheduler, worker
+│   └── web/                 # Next.js App Router frontend
+├── packages/
+│   └── shared/              # Shared TypeScript types, plan constants, Zod schemas
+├── .github/workflows/ci.yml # Lint, typecheck, test, build CI pipeline
+├── docker-compose.yml       # Local MongoDB 7.0
+├── render.yaml              # Render free-tier deployment blueprint
+├── DECISIONS.md             # Architecture decisions, trade-offs & scaling analysis
+├── SECURITY.md              # Security controls & honest known gaps
+└── README.md
+```
+
+---
+
+## Submission Checklist & Screen Recording Script (Prepared for Review)
+
+### Pre-Submission Checklist
+- [ ] Live Vercel frontend URL verified with working test credentials (`demo@flowpilot.local` / `DemoPass123!`)
+- [ ] Backend deployed on Render/Railway with MongoDB Atlas M0 and `FRONTEND_URL` / `NEXT_PUBLIC_API_URL` paired
+- [ ] Test payment flow verified (Mock checkout buttons or Razorpay test card instructions)
+- [ ] Public GitHub repo pushed with green `.github/workflows/ci.yml`
+- [ ] `README.md`, `DECISIONS.md`, and `SECURITY.md` present at repo root
+- [ ] 2–4 minute screen recording uploaded (link ready)
+- [ ] Email ready to send to `hr@edgelinktechnology.com` with subject `Technical Assessment — MERN Stack Developer — Aditya Gaikwad`
+
+### 2–4 Minute Screen Recording Script
+1. **0:00–0:30 — Sign up & Auth**: Open FlowPilot landing page, sign up a fresh account (or log in), briefly point out access token in memory + `httpOnly` refresh cookie security model.
+2. **0:30–1:15 — Test-Mode Subscription**: Navigate to **Billing & Plan**, subscribe to **Pro** via Mock Checkout (or Razorpay test mode), demonstrate the webhook state transition activating Pro limits (10 sites, hourly schedule, AI enabled).
+3. **1:15–1:45 — Add a Real Website**: Go to **Websites**, add `https://example.com` (mention DNS/SSRF validation & URL normalization), show next scheduled audit time.
+4. **1:45–2:30 — Background Job & Audit Report**: Click **Run audit now**, show the `queued` → `running` → `succeeded` state transition from the background worker, inspect measured checks, score gauge, and issues list.
+5. **2:30–3:15 — AI Suggestions & Plan Enforcement**: Show the **Optimization Suggestions** panel (labelled with active AI provider or rule-based fallback), then briefly show Admin panel (`/admin`) or Free-plan restriction enforcement.
