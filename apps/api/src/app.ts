@@ -4,6 +4,8 @@ import express, { type Request } from 'express';
 import helmet from 'helmet';
 import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { adminRouter } from './routes/admin.routes';
+import { authRouter } from './routes/auth.routes';
 import { healthRouter } from './routes/health.routes';
 
 export interface RequestWithRawBody extends Request {
@@ -42,6 +44,8 @@ export function createApp() {
   app.use(cookieParser());
 
   app.use('/api/v1', healthRouter);
+  app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/admin', adminRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
