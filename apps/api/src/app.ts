@@ -8,6 +8,7 @@ import { adminRouter } from './routes/admin.routes';
 import { authRouter } from './routes/auth.routes';
 import { billingRouter } from './routes/billing.routes';
 import { healthRouter } from './routes/health.routes';
+import { websiteRouter } from './routes/website.routes';
 
 export interface RequestWithRawBody extends Request {
   rawBody?: Buffer;
@@ -52,6 +53,7 @@ export function createApp() {
   app.use('/api/v1', healthRouter);
   app.use('/api/v1/auth', authRouter);
   app.use('/api/v1/billing', billingRouter);
+  app.use('/api/v1/websites', websiteRouter);
   app.use('/api/v1/admin', adminRouter);
 
   app.use(notFoundHandler);
