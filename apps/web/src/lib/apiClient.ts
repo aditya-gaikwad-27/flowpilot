@@ -1,10 +1,11 @@
-import type { ApiResponse } from '@flowpilot/shared';
+import type { ApiResponse, PublicUser } from '@flowpilot/shared';
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
 
 let inMemoryAccessToken: string | null = null;
-let refreshPromise: Promise<string | null> | null = null;
+let refreshPromise: Promise<{ accessToken: string; user: PublicUser } | null> | null =
+  null;
 
 export function setAccessToken(token: string | null): void {
   inMemoryAccessToken = token;
@@ -26,32 +27,51 @@ export class ApiClientError extends Error {
   }
 }
 
-export async function refreshAccessToken(): Promise<string | null> {
+export async function refreshSession(): Promise<{
+  accessToken: string;
+  user: PublicUser;
+} | null> {
   if (refreshPromise) {
     return refreshPromise;
   }
   refreshPromise = (async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
         credentials: 'include',
+        signal: controller.signal,
       });
       if (!res.ok) {
         inMemoryAccessToken = null;
         return null;
       }
-      const json = (await res.json()) as ApiResponse<{ accessToken: string }>;
-      const token = json.data?.accessToken ?? null;
-      inMemoryAccessToken = token;
-      return token;
+      const json = (await res.json()) as ApiResponse<{
+        accessToken: string;
+        user: PublicUser;
+      }>;
+      const data = json.data;
+      if (!data?.accessToken || !data?.user) {
+        inMemoryAccessToken = null;
+        return null;
+      }
+      inMemoryAccessToken = data.accessToken;
+      return data;
     } catch {
       inMemoryAccessToken = null;
       return null;
     } finally {
+      clearTimeout(timer);
       refreshPromise = null;
     }
   })();
   return refreshPromise;
+}
+
+export async function refreshAccessToken(): Promise<string | null> {
+  const session = await refreshSession();
+  return session?.accessToken ?? null;
 }
 
 export async function apiRequest<T>(

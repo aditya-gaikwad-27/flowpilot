@@ -10,7 +10,7 @@ import React, {
 import type { PublicUser } from '@flowpilot/shared';
 import {
   apiRequest,
-  refreshAccessToken,
+  refreshSession,
   setAccessToken,
 } from '../lib/apiClient';
 
@@ -32,13 +32,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loadSession = useCallback(async () => {
     setLoading(true);
     try {
-      const token = await refreshAccessToken();
-      if (!token) {
+      const session = await refreshSession();
+      if (!session) {
         setUser(null);
         return;
       }
-      const data = await apiRequest<{ user: PublicUser }>('/auth/me');
-      setUser(data.user);
+      setUser(session.user);
     } catch {
       setUser(null);
       setAccessToken(null);
