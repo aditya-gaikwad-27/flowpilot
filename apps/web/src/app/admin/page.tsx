@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { ShieldAlert, Users, Globe, Activity } from 'lucide-react';
 import type { AuditRunDto, PublicUser, WebsiteDto } from '@flowpilot/shared';
 import { AppShell } from '../../components/AppShell';
@@ -256,6 +257,74 @@ export default function AdminPage() {
               </table>
             </div>
           </Card>
+
+          {/* Platform Websites */}
+          {overview && (
+            <Card className="overflow-hidden">
+              <div className="border-b border-surface-border px-5 py-4">
+                <h2 className="text-base font-semibold text-navy">
+                  Platform Websites ({overview.recentWebsites.length})
+                </h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[600px] text-left text-xs">
+                  <thead>
+                    <tr className="bg-navy text-white">
+                      <th className="px-4 py-2.5">Website</th>
+                      <th className="px-4 py-2.5">Status</th>
+                      <th className="px-4 py-2.5">Schedule</th>
+                      <th className="px-4 py-2.5">Last Score</th>
+                      <th className="px-4 py-2.5">Last Run</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overview.recentWebsites.map((w, idx) => (
+                      <tr
+                        key={w.id}
+                        className={`border-t border-surface-border ${
+                          idx % 2 === 1 ? 'bg-surface-muted' : 'bg-white'
+                        }`}
+                      >
+                        <td className="px-4 py-2.5">
+                          <Link
+                            href={`/websites/${w.id}`}
+                            className="font-semibold text-navy hover:text-teal hover:underline"
+                          >
+                            {w.name}
+                          </Link>
+                          <p className="mt-0.5 font-mono text-[11px] text-mono-text">
+                            {w.normalizedUrl}
+                          </p>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          <Badge
+                            tone={
+                              w.status === 'active'
+                                ? 'success'
+                                : w.status === 'paused_by_plan'
+                                  ? 'warning'
+                                  : 'neutral'
+                            }
+                          >
+                            {w.status}
+                          </Badge>
+                        </td>
+                        <td className="px-4 py-2.5">
+                          Every {w.scheduleIntervalMinutes}m
+                        </td>
+                        <td className="px-4 py-2.5 font-semibold text-navy">
+                          {w.lastScore !== null ? `${w.lastScore}/100` : '—'}
+                        </td>
+                        <td className="px-4 py-2.5 text-ink-secondary">
+                          {w.lastRunStatus ?? 'Never run'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
 
           {/* Recent Runs Across Platform */}
           {overview && (
