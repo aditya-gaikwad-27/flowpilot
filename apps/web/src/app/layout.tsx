@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
+import { Providers } from '../components/Providers';
 import './globals.css';
 
 const inter = Inter({
@@ -11,7 +12,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: 'FlowPilot — Website Audit & AI Optimization SaaS',
   description:
-    'Automated website audits, scheduled monitoring, and AI optimization suggestions.',
+    'Automated website audits, scheduled background monitoring, and AI optimization suggestions.',
 };
 
 export default function RootLayout({
@@ -22,7 +23,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen bg-surface-page text-ink-primary antialiased">
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
