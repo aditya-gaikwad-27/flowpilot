@@ -72,6 +72,18 @@ export function buildAuditPrompt(report: AuditEngineOutput): string {
   ].join('\n');
 }
 
+function normalizeCategory(raw: unknown): unknown {
+  if (typeof raw !== 'string') return raw;
+  const v = raw.trim().toLowerCase();
+  if (v === 'seo') return 'SEO';
+  if (v === 'speed' || v === 'performance' || v === 'technical' || v === 'security') {
+    return 'Speed';
+  }
+  if (v === 'accessibility' || v === 'a11y') return 'Accessibility';
+  if (v === 'content' || v === 'structure') return 'Content';
+  return raw;
+}
+
 export function parseAndValidateAIJson(rawText: string): AIStructuredOutput {
   let cleaned = rawText.trim();
   if (cleaned.startsWith('```')) {
@@ -80,6 +92,16 @@ export function parseAndValidateAIJson(rawText: string): AIStructuredOutput {
       .replace(/\s*```$/, '')
       .trim();
   }
-  const parsed = JSON.parse(cleaned) as unknown;
+  const parsed = JSON.parse(cleaned) as {
+    summary?: unknown;
+    suggestions?: Array<Record<string, unknown>>;
+  };
+  if (Array.isArray(parsed?.suggestions)) {
+    parsed.suggestions = parsed.suggestions.map((item) =>
+      item && typeof item === 'object'
+        ? { ...item, category: normalizeCategory(item.category) }
+        : item
+    );
+  }
   return aiStructuredOutputSchema.parse(parsed);
 }

@@ -2,6 +2,7 @@ import http from 'http';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
+import { env } from '../src/config/env';
 import { processNextAvailableJob } from '../src/jobs/worker.service';
 import { AISuggestionModel } from '../src/models/AISuggestion.model';
 import { AuditReportModel } from '../src/models/AuditReport.model';
@@ -53,8 +54,11 @@ describe('Phase 7: AI suggestions, structured validation, fallback, and Free pla
   const app = createApp();
   let fixtureServer: http.Server;
   let fixtureUrl: string;
+  const originalAiProvider = env.AI_PROVIDER;
 
   beforeAll(async () => {
+    // Keep automated tests deterministic & offline even when developer .env has real API keys
+    env.AI_PROVIDER = 'fallback';
     await startTestDb();
     fixtureServer = http.createServer((_req, res) => {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -76,6 +80,7 @@ describe('Phase 7: AI suggestions, structured validation, fallback, and Free pla
   });
 
   afterAll(async () => {
+    env.AI_PROVIDER = originalAiProvider;
     await new Promise<void>((resolve) => fixtureServer.close(() => resolve()));
     await stopTestDb();
   });

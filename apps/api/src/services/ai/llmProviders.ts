@@ -7,7 +7,7 @@ import {
   type AIStructuredOutput,
 } from './aiProvider';
 
-const AI_TIMEOUT_MS = 20_000;
+const AI_TIMEOUT_MS = 30_000;
 
 async function postOpenAICompatible(
   endpoint: string,
