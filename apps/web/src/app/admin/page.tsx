@@ -123,39 +123,45 @@ export default function AdminPage() {
         <div className="space-y-6">
           {overview && (
             <div className="grid gap-4 sm:grid-cols-3">
-              <Card className="p-4">
-                <div className="flex items-center justify-between text-xs font-semibold uppercase text-ink-muted">
+              <Card className="border-t-2 border-t-navy p-5 transition hover:shadow-card-hover">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   <span>Users</span>
-                  <Users className="h-4 w-4 text-teal" />
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-light text-teal">
+                    <Users className="h-4 w-4" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-navy">
+                <p className="mt-2.5 text-3xl font-bold tracking-tight text-navy">
                   {overview.stats.totalUsers}
                 </p>
-                <p className="text-xs text-ink-secondary">
+                <p className="mt-0.5 text-xs text-ink-secondary">
                   {overview.stats.disabledUsers} disabled
                 </p>
               </Card>
-              <Card className="p-4">
-                <div className="flex items-center justify-between text-xs font-semibold uppercase text-ink-muted">
+              <Card className="border-t-2 border-t-teal p-5 transition hover:shadow-card-hover">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   <span>Websites</span>
-                  <Globe className="h-4 w-4 text-teal" />
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-light text-teal">
+                    <Globe className="h-4 w-4" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-navy">
+                <p className="mt-2.5 text-3xl font-bold tracking-tight text-navy">
                   {overview.stats.totalWebsites}
                 </p>
-                <p className="text-xs text-ink-secondary">
+                <p className="mt-0.5 text-xs text-ink-secondary">
                   {overview.stats.activeWebsites} active
                 </p>
               </Card>
-              <Card className="p-4">
-                <div className="flex items-center justify-between text-xs font-semibold uppercase text-ink-muted">
+              <Card className="border-t-2 border-t-teal-bright p-5 transition hover:shadow-card-hover">
+                <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
                   <span>Audit Runs</span>
-                  <Activity className="h-4 w-4 text-teal" />
+                  <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-light text-teal">
+                    <Activity className="h-4 w-4" />
+                  </span>
                 </div>
-                <p className="mt-2 text-2xl font-bold text-navy">
+                <p className="mt-2.5 text-3xl font-bold tracking-tight text-navy">
                   {overview.stats.totalRuns}
                 </p>
-                <p className="text-xs text-ink-secondary">
+                <p className="mt-0.5 text-xs text-ink-secondary">
                   {overview.stats.queuedRuns} queued ·{' '}
                   {overview.stats.failedRuns} failed
                 </p>
@@ -208,7 +214,7 @@ export default function AdminPage() {
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[680px] text-left text-xs">
                 <thead>
-                  <tr className="bg-navy text-white">
+                  <tr className="bg-gradient-to-r from-navy-dark to-navy text-white">
                     <th className="px-4 py-2.5">User</th>
                     <th className="px-4 py-2.5">Role</th>
                     <th className="px-4 py-2.5">Plan</th>
@@ -269,7 +275,7 @@ export default function AdminPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px] text-left text-xs">
                   <thead>
-                    <tr className="bg-navy text-white">
+                    <tr className="bg-gradient-to-r from-navy-dark to-navy text-white">
                       <th className="px-4 py-2.5">Website</th>
                       <th className="px-4 py-2.5">Status</th>
                       <th className="px-4 py-2.5">Schedule</th>
@@ -337,7 +343,7 @@ export default function AdminPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[600px] text-left text-xs">
                   <thead>
-                    <tr className="bg-navy text-white">
+                    <tr className="bg-gradient-to-r from-navy-dark to-navy text-white">
                       <th className="px-4 py-2.5">Run ID</th>
                       <th className="px-4 py-2.5">Trigger</th>
                       <th className="px-4 py-2.5">Status</th>

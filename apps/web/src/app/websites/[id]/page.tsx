@@ -316,9 +316,9 @@ export default function WebsiteDetailPage() {
                       <p className="mt-1 text-lg font-bold text-navy">
                         {val !== null ? val : 'N/A'}
                       </p>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-surface-muted">
+                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
                         <div
-                          className="h-full rounded-full bg-teal"
+                          className="h-full rounded-full bg-gradient-to-r from-navy to-teal-bright transition-all duration-500"
                           style={{ width: `${val ?? 0}%` }}
                         />
                       </div>
@@ -338,12 +338,14 @@ export default function WebsiteDetailPage() {
           </div>
 
           {/* AI Suggestions Panel */}
-          <Card className="border-teal/30 bg-teal-light/60 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-teal" />
-                <h3 className="text-base font-semibold text-navy">
-                  Optimization Suggestions
+          <Card className="overflow-hidden border-teal/30 bg-gradient-to-br from-teal-light/80 via-white to-teal-light/40">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-teal/15 bg-gradient-to-r from-navy-dark to-[#0E4A5C] px-5 py-3.5 text-white">
+              <div className="flex items-center gap-2.5">
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-teal-bright/20 text-teal-bright">
+                  <Sparkles className="h-4 w-4" />
+                </span>
+                <h3 className="text-sm font-semibold tracking-tight">
+                  AI Optimization Suggestions
                 </h3>
               </div>
               {suggestions && (
@@ -354,9 +356,10 @@ export default function WebsiteDetailPage() {
                 </Badge>
               )}
             </div>
+            <div className="p-5">
 
             {detail && !detail.aiAccessAllowed ? (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-brand border border-amber-accent/60 bg-amber-bg p-4 text-sm">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-accent/60 bg-amber-bg p-4 text-sm">
                 <div className="flex items-start gap-2.5">
                   <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning" />
                   <div>
@@ -381,11 +384,11 @@ export default function WebsiteDetailPage() {
                 <p className="rounded-brand bg-white/80 p-3.5 text-sm text-ink-primary">
                   {suggestions.summary}
                 </p>
-                <div className="grid gap-3 md:grid-cols-2">
+                <div className="grid gap-3.5 md:grid-cols-2">
                   {suggestions.suggestions.map((item, idx) => (
                     <div
                       key={idx}
-                      className="rounded-brand border border-surface-border bg-white p-4 shadow-xs"
+                      className="rounded-xl border border-surface-border bg-white p-4 shadow-xs transition hover:shadow-card"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <Badge tone="navy">{item.category}</Badge>
@@ -413,10 +416,11 @@ export default function WebsiteDetailPage() {
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-sm text-ink-secondary">
+              <p className="text-sm text-ink-secondary">
                 Run an audit on this site to generate optimization suggestions.
               </p>
             )}
+            </div>
           </Card>
 
           {/* Issues List */}
@@ -494,7 +498,7 @@ export default function WebsiteDetailPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[700px] text-left text-xs">
                   <thead>
-                    <tr className="bg-navy text-white">
+                    <tr className="bg-gradient-to-r from-navy-dark to-navy text-white">
                       <th className="px-4 py-2.5">Check</th>
                       <th className="px-4 py-2.5">Category</th>
                       <th className="px-4 py-2.5">Status</th>
@@ -555,7 +559,7 @@ export default function WebsiteDetailPage() {
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[640px] text-left text-xs">
                   <thead>
-                    <tr className="bg-navy text-white">
+                    <tr className="bg-gradient-to-r from-navy-dark to-navy text-white">
                       <th className="px-4 py-2.5">Run ID</th>
                       <th className="px-4 py-2.5">Trigger</th>
                       <th className="px-4 py-2.5">Status</th>

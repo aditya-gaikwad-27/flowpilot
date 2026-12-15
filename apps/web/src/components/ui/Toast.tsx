@@ -38,17 +38,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div
         aria-live="polite"
-        className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2"
+        className="fixed bottom-4 right-4 z-50 flex max-w-sm flex-col gap-2.5"
       >
         {toasts.map((toast) => {
           const borderAccent =
             toast.tone === 'error'
-              ? 'border-l-4 border-l-status-danger'
+              ? 'border-l-4 border-l-red-400'
               : toast.tone === 'warning'
                 ? 'border-l-4 border-l-amber-accent'
-                : toast.tone === 'success'
-                  ? 'border-l-4 border-l-teal'
-                  : 'border-l-4 border-l-teal';
+                : 'border-l-4 border-l-teal-bright';
 
           const Icon =
             toast.tone === 'error'
@@ -62,15 +60,15 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
           return (
             <div
               key={toast.id}
-              className={`flex items-start gap-3 rounded-brand bg-navy px-4 py-3 text-sm text-white shadow-lg ${borderAccent}`}
+              className={`flex items-start gap-3 rounded-xl border border-white/10 bg-navy-dark/95 px-4 py-3 text-sm text-white shadow-2xl backdrop-blur-md ${borderAccent}`}
             >
-              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-teal-light" />
+              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-teal-bright" />
               <p className="flex-1 leading-snug">{toast.message}</p>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => dismiss(toast.id)}
-                className="text-surface-muted hover:text-white"
+                className="text-slate-400 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>

@@ -459,14 +459,14 @@ export function WebsitesManager({
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="bg-navy text-[11px] font-semibold uppercase tracking-wider text-white">
-                    <th className="px-3 py-3">Website</th>
-                    <th className="px-3 py-3">Status</th>
-                    <th className="px-3 py-3">Schedule</th>
-                    <th className="px-3 py-3">Score</th>
-                    <th className="px-3 py-3">Last Run</th>
-                    <th className="px-3 py-3">Next Audit</th>
-                    <th className="px-3 py-3 text-right">Actions</th>
+                  <tr className="bg-gradient-to-r from-navy-dark to-navy text-[11px] font-semibold uppercase tracking-wider text-white">
+                    <th className="px-3.5 py-3.5">Website</th>
+                    <th className="px-3.5 py-3.5">Status</th>
+                    <th className="px-3.5 py-3.5">Schedule</th>
+                    <th className="px-3.5 py-3.5">Score</th>
+                    <th className="px-3.5 py-3.5">Last Run</th>
+                    <th className="px-3.5 py-3.5">Next Audit</th>
+                    <th className="px-3.5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody>

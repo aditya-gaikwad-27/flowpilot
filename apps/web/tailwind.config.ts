@@ -10,36 +10,38 @@ const config: Config = {
     extend: {
       colors: {
         navy: {
-          DEFAULT: '#1F3864',
-          dark: '#16294A',
+          DEFAULT: '#183059',
+          dark: '#0D1B35',
+          mid: '#1E3A6E',
         },
         teal: {
           DEFAULT: '#0F7A8A',
-          light: '#E6F2F4',
+          bright: '#14B8C4',
+          light: '#E6F5F7',
         },
         surface: {
-          page: '#F7F9FC',
+          page: '#F3F6FB',
           card: '#FFFFFF',
-          muted: '#EEF3F8',
-          border: '#D9E2EC',
+          muted: '#EEF3F9',
+          border: '#DCE5F0',
         },
         amber: {
-          bg: '#FFF4E0',
+          bg: '#FFF6E5',
           accent: '#E8A33D',
         },
         ink: {
-          primary: '#1A202C',
-          secondary: '#52606D',
-          muted: '#829AB1',
+          primary: '#0F172A',
+          secondary: '#475569',
+          muted: '#64748B',
         },
         status: {
-          success: '#1E7E4F',
-          warning: '#B7791F',
-          danger: '#B42318',
+          success: '#15803D',
+          warning: '#B45309',
+          danger: '#B91C1C',
         },
         mono: {
-          text: '#7A1F3D',
-          bg: '#FDF2F5',
+          text: '#881337',
+          bg: '#FFF1F2',
         },
       },
       fontFamily: {
@@ -47,7 +49,12 @@ const config: Config = {
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
       borderRadius: {
-        brand: '8px',
+        brand: '10px',
+      },
+      boxShadow: {
+        card: '0 4px 24px -4px rgba(13, 27, 53, 0.06), 0 1px 3px rgba(13, 27, 53, 0.04)',
+        'card-hover': '0 12px 32px -6px rgba(13, 27, 53, 0.12), 0 2px 6px rgba(15, 122, 138, 0.08)',
+        'glow-teal': '0 6px 20px -2px rgba(15, 122, 138, 0.35)',
       },
     },
   },

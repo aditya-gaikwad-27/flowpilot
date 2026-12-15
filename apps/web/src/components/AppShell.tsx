@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   ShieldCheck,
+  Sparkles,
   X,
 } from 'lucide-react';
 import { PLANS } from '@flowpilot/shared';
@@ -40,9 +41,11 @@ export function AppShell({
   if (loading || !user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-surface-page">
-        <div className="space-y-2 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-teal border-t-transparent" />
-          <p className="text-sm text-ink-secondary">Loading FlowPilot...</p>
+        <div className="space-y-3 text-center">
+          <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-teal border-t-transparent" />
+          <p className="text-sm font-medium text-ink-secondary">
+            Initializing FlowPilot workspace...
+          </p>
         </div>
       </div>
     );
@@ -65,7 +68,7 @@ export function AppShell({
   const plan = PLANS[user.planId];
 
   const renderNavLinks = (onNavigate?: () => void) => (
-    <nav className="mt-6 flex-1 space-y-1 px-3" aria-label="Primary navigation">
+    <nav className="mt-6 flex-1 space-y-1.5 px-3" aria-label="Primary navigation">
       {navItems.map((item) => {
         const active =
           pathname === item.href ||
@@ -76,13 +79,19 @@ export function AppShell({
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            className={`flex items-center gap-3 rounded-brand px-3 py-2.5 text-sm font-medium transition ${
+            className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
               active
-                ? 'border-l-4 border-teal bg-white/10 text-white'
-                : 'text-surface-muted hover:bg-white/5 hover:text-white'
+                ? 'border border-teal-bright/30 bg-gradient-to-r from-teal/30 to-teal/10 text-white shadow-[0_4px_20px_-4px_rgba(20,184,196,0.35)]'
+                : 'border border-transparent text-slate-300 hover:border-white/10 hover:bg-white/5 hover:text-white'
             }`}
           >
-            <Icon className="h-4 w-4 shrink-0 text-teal-light" />
+            <Icon
+              className={`h-4 w-4 shrink-0 transition ${
+                active
+                  ? 'text-teal-bright'
+                  : 'text-slate-400 group-hover:text-teal-bright'
+              }`}
+            />
             <span>{item.label}</span>
           </Link>
         );
@@ -92,29 +101,50 @@ export function AppShell({
 
   return (
     <div className="flex min-h-screen bg-surface-page text-ink-primary">
-      {/* Desktop Navy Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-navy text-white md:flex">
-        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
-          <LogoMark size={32} />
-          <div>
-            <span className="text-base font-semibold tracking-tight text-white">
-              FlowPilot
-            </span>
-            <p className="text-[11px] text-teal-light">Audit &amp; AI SaaS</p>
+      {/* Desktop Futuristic Navy Sidebar */}
+      <aside className="relative hidden w-64 shrink-0 flex-col overflow-hidden bg-gradient-to-b from-navy-dark via-[#112447] to-[#142B52] text-white md:flex">
+        <div className="pointer-events-none absolute inset-0 bg-tech-grid opacity-30" />
+        <div className="relative z-10 flex h-full flex-col">
+          <div className="flex items-center gap-3 border-b border-white/10 px-5 py-4">
+            <LogoMark size={34} />
+            <div>
+              <span className="text-base font-semibold tracking-tight text-white">
+                FlowPilot
+              </span>
+              <p className="flex items-center gap-1 text-[11px] font-medium text-teal-bright">
+                <Sparkles className="h-3 w-3" />
+                Audit &amp; AI Telemetry
+              </p>
+            </div>
           </div>
-        </div>
-        {renderNavLinks()}
-        <div className="border-t border-white/10 p-4 text-xs text-surface-muted">
-          <p className="truncate font-medium text-white">{user.name}</p>
-          <p className="truncate">{user.email}</p>
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-teal-light hover:text-white"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Sign out
-          </button>
+
+          {renderNavLinks()}
+
+          <div className="mx-3 mb-3 rounded-xl border border-white/10 bg-white/5 p-3 text-xs backdrop-blur-sm">
+            <div className="flex items-center justify-between">
+              <span className="font-medium text-slate-300">Worker Engine</span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                Online
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] text-slate-400">
+              {plan.name} tier · {plan.aiEnabled ? 'AI enabled' : 'Reports only'}
+            </p>
+          </div>
+
+          <div className="border-t border-white/10 p-4 text-xs text-slate-300">
+            <p className="truncate font-semibold text-white">{user.name}</p>
+            <p className="truncate text-slate-400">{user.email}</p>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-2.5 py-1.5 text-xs font-medium text-teal-bright transition hover:bg-white/10 hover:text-white"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign out
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -122,10 +152,10 @@ export function AppShell({
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-navy/60"
+            className="fixed inset-0 bg-navy-dark/70 backdrop-blur-xs"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 flex w-64 flex-col bg-navy text-white shadow-xl">
+          <aside className="relative z-10 flex w-68 flex-col bg-gradient-to-b from-navy-dark to-[#142B52] text-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
               <div className="flex items-center gap-2.5">
                 <LogoMark size={28} />
@@ -135,18 +165,19 @@ export function AppShell({
                 type="button"
                 aria-label="Close navigation menu"
                 onClick={() => setMobileNavOpen(false)}
-                className="rounded p-1 text-surface-muted hover:text-white"
+                className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             {renderNavLinks(() => setMobileNavOpen(false))}
-            <div className="border-t border-white/10 p-4 text-xs text-surface-muted">
-              <p className="truncate font-medium text-white">{user.name}</p>
+            <div className="border-t border-white/10 p-4 text-xs text-slate-300">
+              <p className="truncate font-semibold text-white">{user.name}</p>
+              <p className="truncate text-slate-400">{user.email}</p>
               <button
                 type="button"
                 onClick={handleLogout}
-                className="mt-2 inline-flex items-center gap-1.5 text-teal-light"
+                className="mt-3 inline-flex items-center gap-1.5 text-teal-bright"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign out
@@ -158,13 +189,13 @@ export function AppShell({
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between border-b border-surface-border bg-surface-card px-4 py-3 sm:px-6">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-surface-border/80 bg-white/80 px-4 py-3.5 backdrop-blur-md sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               aria-label="Open navigation menu"
               onClick={() => setMobileNavOpen(true)}
-              className="rounded-brand border border-surface-border p-2 text-navy hover:bg-surface-muted md:hidden"
+              className="rounded-xl border border-surface-border bg-white p-2 text-navy shadow-xs hover:bg-surface-muted md:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -174,21 +205,24 @@ export function AppShell({
                   {eyebrow}
                 </p>
               )}
-              <h1 className="text-lg font-semibold text-navy sm:text-xl">
+              <h1 className="text-lg font-bold tracking-tight text-navy sm:text-xl">
                 {title}
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link href="/billing">
               <Badge tone={user.planId === 'free' ? 'warning' : 'teal'}>
                 {plan.name} Plan
               </Badge>
             </Link>
-            <span className="hidden text-xs text-ink-secondary sm:inline">
-              {user.email}
-            </span>
+            <div className="hidden items-center gap-2 rounded-full border border-surface-border bg-surface-page px-3 py-1 text-xs font-medium text-ink-secondary sm:flex">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-navy text-[10px] font-bold text-white">
+                {user.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span>{user.email}</span>
+            </div>
           </div>
         </header>
 

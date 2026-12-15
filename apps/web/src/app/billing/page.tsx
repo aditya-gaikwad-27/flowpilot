@@ -252,7 +252,7 @@ export default function BillingPage() {
     <AppShell eyebrow="Subscription & Limits" title="Billing & Plans">
       <div className="space-y-6">
         {/* Amber Test Mode Banner */}
-        <div className="flex items-start gap-3 rounded-brand border border-amber-accent/60 bg-amber-bg p-4 text-xs text-ink-primary">
+        <div className="flex items-start gap-3 rounded-xl border border-amber-accent/60 bg-amber-bg/90 p-4 text-xs text-ink-primary shadow-xs">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning" />
           <div className="space-y-1">
             <p className="font-semibold text-navy">
@@ -261,7 +261,7 @@ export default function BillingPage() {
                 ? 'Razorpay Test Mode'
                 : 'Mock Billing Provider (Zero-Setup Fallback)'}
             </p>
-            <p>
+            <p className="text-ink-secondary">
               All transactions run in test mode with zero real money. Cancellation
               policy: subscriptions with an active billing period remain active
               until period end; mock/no-period cancellations revert to the Free
@@ -273,9 +273,9 @@ export default function BillingPage() {
 
         {/* Current Plan Summary */}
         {loading || !subscription ? (
-          <div className="h-32 animate-pulse rounded-brand bg-surface-muted" />
+          <div className="h-32 animate-pulse rounded-xl bg-surface-muted" />
         ) : (
-          <Card className="p-5">
+          <Card className="border-t-2 border-t-teal p-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-teal">
@@ -353,9 +353,9 @@ export default function BillingPage() {
             return (
               <Card
                 key={plan.id}
-                className={`relative flex flex-col p-6 ${
+                className={`relative flex flex-col p-6 transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover ${
                   isPopular
-                    ? 'border-amber-accent ring-2 ring-amber-accent/25'
+                    ? 'border-amber-accent ring-2 ring-amber-accent/30'
                     : ''
                 }`}
               >
