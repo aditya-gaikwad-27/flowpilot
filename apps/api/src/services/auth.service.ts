@@ -5,6 +5,7 @@ import type { PublicUser, UserRole } from '@flowpilot/shared';
 import { env } from '../config/env';
 import { RefreshTokenModel } from '../models/RefreshToken.model';
 import { authTokenRepository } from '../repositories/authToken.repository';
+import { subscriptionRepository } from '../repositories/subscription.repository';
 import { toPublicUser, userRepository } from '../repositories/user.repository';
 import { AppError } from '../utils/apiResponse';
 import { generateRandomToken, sha256 } from '../utils/crypto';
@@ -69,6 +70,12 @@ export const authService = {
       passwordHash,
       role: 'user',
     });
+
+    await subscriptionRepository.ensureForUser(
+      user._id.toString(),
+      env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET ? 'razorpay' : 'mock',
+      'free'
+    );
 
     const tokens = await issueSession(user._id.toString(), user.email, user.role);
     return {

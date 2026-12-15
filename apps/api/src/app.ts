@@ -6,6 +6,7 @@ import { env } from './config/env';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { adminRouter } from './routes/admin.routes';
 import { authRouter } from './routes/auth.routes';
+import { billingRouter } from './routes/billing.routes';
 import { healthRouter } from './routes/health.routes';
 
 export interface RequestWithRawBody extends Request {
@@ -28,7 +29,12 @@ export function createApp() {
       origin: env.FRONTEND_URL,
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization', 'X-Razorpay-Signature'],
+      allowedHeaders: [
+        'Content-Type',
+        'Authorization',
+        'X-Razorpay-Signature',
+        'X-Mock-Signature',
+      ],
     })
   );
 
@@ -45,6 +51,7 @@ export function createApp() {
 
   app.use('/api/v1', healthRouter);
   app.use('/api/v1/auth', authRouter);
+  app.use('/api/v1/billing', billingRouter);
   app.use('/api/v1/admin', adminRouter);
 
   app.use(notFoundHandler);
