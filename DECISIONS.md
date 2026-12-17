@@ -18,7 +18,7 @@ This document records the architectural choices, deliberate trade-offs, mocked/f
 
 ### Intentionally Skipped / Deferred
 - **Redis / BullMQ**: Replaced with a MongoDB-backed job queue + `node-cron` to keep local setup and free-tier hosting zero-cost and single-dependency.
-- **Real SMTP / OAuth Login**: Email delivery is mocked via an `EmailProvider` interface writing to MongoDB `EmailOutbox` (with a dev-only `/api/v1/auth/dev-outbox` endpoint). Social OAuth was omitted to keep focus on core JWT rotation, billing, and background audit pipelines.
+- **Real SMTP / OAuth Login**: Email delivery is mocked via an `EmailProvider` interface (`MockEmailProvider`) writing reset emails to MongoDB `EmailOutbox` in non-production environments without exposing any outbox route in production. Social OAuth was omitted to keep focus on core JWT rotation, billing, and background audit pipelines.
 - **Headless Browser (Playwright/Puppeteer) Rendering**: Audits use `fetch` + `cheerio` so the worker runs comfortably inside free-tier 512 MB RAM containers without Chromium memory pressure. Trade-off: purely client-side SPAs that render all content via JS after load will score lower on HTML checks unless SSR is used.
 
 ---
@@ -78,10 +78,10 @@ This document records the architectural choices, deliberate trade-offs, mocked/f
 | Component | Implementation | Reason / Trade-Off |
 | --- | --- | --- |
 | Queue / Scheduler | `node-cron` + MongoDB `AuditRun` collection | Preferred zero-cost option; avoids separate Redis service while keeping atomic locks and priorities. |
-| Payments | `RazorpayBillingProvider` (test mode) + `MockBillingProvider` fallback | Reviewers can test full payment success, failure, and cancel flows with zero API keys; Razorpay activates automatically when keys are provided. |
+| Payments | `RazorpayBillingProvider` (test mode) + `MockBillingProvider` fallback | Razorpay Test Mode is active on the live production backend (`flowpilot-fodr.onrender.com`); `MockBillingProvider` provides zero-key local fallback using the exact same webhook pipeline. |
 | AI Suggestions | `GroqAIProvider` / `GeminiAIProvider` / `OpenRouterAIProvider` + `RuleBasedFallbackProvider` | Free-tier LLM APIs are supported via env vars; if unset or rate-limited, the deterministic fallback ensures suggestions still work and is explicitly labelled `rule-based-fallback`. |
-| PageSpeed CWV | Google PageSpeed Insights API v5 (optional) | Runs live when `PAGESPEED_API_KEY` is set; otherwise recorded as `status: 'skipped'` and excluded from scoring. |
-| Email | `MockEmailProvider` saving to `EmailOutbox` collection | Zero external SMTP credentials required locally; reset links are inspectable in dev via `/api/v1/auth/dev-outbox`. |
+| PageSpeed CWV | Google PageSpeed Insights API v5 (optional) | Runs live only when `PAGESPEED_API_KEY` is configured; otherwise recorded as `status: 'skipped'`, excluded from overall score, and shown as `Not measured` in the UI Perf card. |
+| Email | `MockEmailProvider` saving to `EmailOutbox` collection | Zero external SMTP credentials required; production never exposes an outbox endpoint and `/forgot-password` returns a neutral confirmation message. |
 | Password Hashing | `bcryptjs` (pure JS, 10 rounds) | Avoids native `argon2`/`bcrypt` C++ build failures across macOS/Linux CI containers while remaining strong and standard. |
 
 ---
@@ -95,7 +95,7 @@ This document records the architectural choices, deliberate trade-offs, mocked/f
    - **Content (weight 0.15)**: `heading_structure`, `structured_data`
    - **Technical (weight 0.20)**: `https_enabled`, `http_status`, `internal_links_health`, `robots_txt`
 2. Every check produces a `status` (`pass`, `warning`, `fail`, `skipped`, `error`) and a numeric `score` (`0–100`) or `null` when `skipped`/`error`.
-3. **Exclusion of Skipped/Error Checks**: Any check with `status === 'skipped'`, `status === 'error'`, or `score === null` is **excluded from both the category mean and the overall weighted denominator**. For example, omitting `PAGESPEED_API_KEY` marks `pagespeed_vitals` as `skipped` (`score: null`) so `performance` is scored strictly from `response_time` and `page_size` without artificial inflation or penalty.
+3. **Exclusion of Skipped/Error Checks**: Any check with `status === 'skipped'`, `status === 'error'`, or `score === null` is **excluded from both the category mean and the overall weighted denominator**. When `PAGESPEED_API_KEY` is unset, `pagespeed_vitals` is `skipped` (`score: null`), and the UI **Perf** card explicitly displays **`Not measured`** (with a note that TTFB and HTML size are still shown in Measured Checks) so a skipped Core Web Vitals check is never presented as a `100` score.
 4. **Overall Score**: Weighted average across non-null category scores, re-normalized over active category weights and rounded to an integer `0–100`.
 5. **AI Separation**: `AISuggestion` documents are stored in their own collection linked by `runId` and **never mutate** `AuditReport` scores, checks, or issues.
 

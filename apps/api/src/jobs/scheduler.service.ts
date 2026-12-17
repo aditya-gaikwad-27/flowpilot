@@ -152,14 +152,19 @@ export async function runSchedulerTick(now = new Date()): Promise<{
     const runKey = `sched:${site._id.toString()}:${scheduledFor.toISOString()}`;
 
     try {
-      // Avoid creating duplicate queued scheduled jobs if an active queued/running job already exists
-      const inFlight = await AuditRunModel.findOne({
-        websiteId: site._id,
-        trigger: 'scheduled',
-        status: { $in: ['queued', 'running'] },
-      });
+      // Avoid creating duplicate audits if an active job exists or a run completed within the last 60s
+      const [inFlight, recentFinished] = await Promise.all([
+        AuditRunModel.findOne({
+          websiteId: site._id,
+          status: { $in: ['queued', 'running'] },
+        }),
+        AuditRunModel.findOne({
+          websiteId: site._id,
+          finishedAt: { $gte: new Date(now.getTime() - 60_000) },
+        }),
+      ]);
 
-      if (!inFlight) {
+      if (!inFlight && !recentFinished) {
         await AuditRunModel.create({
           websiteId: site._id,
           userId: site.userId,
@@ -243,24 +248,55 @@ export async function enqueueManualAudit(
   const ownerId = site.userId.toString();
   const { subscription } = await billingService.getMySubscription(ownerId);
   const plan = PLANS[subscription.planId];
+  const effectiveInterval = Math.max(
+    site.scheduleIntervalMinutes,
+    plan.minScheduleMinutes
+  );
   const now = new Date();
 
-  const run = await AuditRunModel.create({
-    websiteId: site._id,
-    userId: site.userId,
-    trigger: 'manual',
-    status: 'queued',
-    priority: plan.queuePriority,
-    runKey: `manual:${site._id.toString()}:${crypto.randomUUID()}`,
-    attempts: 0,
-    maxAttempts: env.JOB_MAX_ATTEMPTS,
-    scheduledFor: now,
-    runAfter: now,
-  });
+  let run: AuditRunDocument;
+  try {
+    run = await AuditRunModel.create({
+      websiteId: site._id,
+      userId: site.userId,
+      trigger: 'manual',
+      status: 'queued',
+      priority: plan.queuePriority,
+      runKey: `manual:${site._id.toString()}:${crypto.randomUUID()}`,
+      attempts: 0,
+      maxAttempts: env.JOB_MAX_ATTEMPTS,
+      scheduledFor: now,
+      runAfter: now,
+    });
+  } catch (err) {
+    const isDup =
+      typeof err === 'object' &&
+      err !== null &&
+      'code' in err &&
+      (err as { code?: number }).code === 11000;
+    if (isDup) {
+      const active = await AuditRunModel.findOne({
+        websiteId: site._id,
+        status: { $in: ['queued', 'running'] },
+      }).sort({ createdAt: -1 });
+      if (active) {
+        return {
+          run: toAuditRunDto(active),
+          alreadyInProgress: true,
+        };
+      }
+    }
+    throw err;
+  }
+
+  const nextRunAt =
+    !site.nextRunAt || site.nextRunAt.getTime() <= now.getTime()
+      ? new Date(now.getTime() + effectiveInterval * 60 * 1000)
+      : site.nextRunAt;
 
   await WebsiteModel.updateOne(
     { _id: site._id },
-    { $set: { lastRunStatus: 'queued' } }
+    { $set: { lastRunStatus: 'queued', nextRunAt } }
   );
 
   return {

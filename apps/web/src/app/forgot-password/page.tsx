@@ -56,7 +56,7 @@ export default function ForgotPasswordPage() {
           placeholder="you@company.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          helperText="In local development, reset links are written to the API dev outbox (/api/v1/auth/dev-outbox)."
+          helperText="If an account exists for this email, a single-use password reset link will be sent."
         />
 
         {error && (

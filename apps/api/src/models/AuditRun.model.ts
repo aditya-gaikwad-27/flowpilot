@@ -30,7 +30,6 @@ const auditRunSchema = new Schema<AuditRunDocument>(
       type: Schema.Types.ObjectId,
       ref: 'Website',
       required: true,
-      index: true,
     },
     userId: {
       type: Schema.Types.ObjectId,
@@ -82,6 +81,19 @@ const auditRunSchema = new Schema<AuditRunDocument>(
 );
 
 auditRunSchema.index({ status: 1, runAfter: 1, priority: -1, createdAt: 1 });
+auditRunSchema.index(
+  { websiteId: 1, createdAt: -1 },
+  { name: 'website_runs_by_created' }
+);
+// Guarantee at most one active (queued or running) audit job per website at a time
+auditRunSchema.index(
+  { websiteId: 1 },
+  {
+    name: 'uniq_active_run_per_website',
+    unique: true,
+    partialFilterExpression: { status: { $in: ['queued', 'running'] } },
+  }
+);
 
 export const AuditRunModel: Model<AuditRunDocument> =
   mongoose.models.AuditRun ||

@@ -84,34 +84,63 @@ export function WebsitesManager({
   const currentPlanId: PlanId = subscription?.planId ?? user?.planId ?? 'free';
   const currentPlan = PLANS[currentPlanId];
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    setError('');
-    try {
-      const [sitesRes, subRes] = await Promise.all([
-        apiRequest<{ websites: WebsiteDto[] }>('/websites'),
-        apiRequest<{ subscription: SubscriptionDto }>('/billing/my-subscription'),
-      ]);
-      setWebsites(sitesRes.websites);
-      setSubscription(subRes.subscription);
-      onWebsitesLoaded?.(sitesRes.websites, subRes.subscription);
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Failed to load websites'
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [onWebsitesLoaded]);
+  const loadData = useCallback(
+    async (silent = false) => {
+      if (!silent) {
+        setLoading(true);
+        setError('');
+      }
+      try {
+        const [sitesRes, subRes] = await Promise.all([
+          apiRequest<{ websites: WebsiteDto[] }>('/websites'),
+          apiRequest<{ subscription: SubscriptionDto }>('/billing/my-subscription'),
+        ]);
+        setWebsites(sitesRes.websites);
+        setSubscription(subRes.subscription);
+        onWebsitesLoaded?.(sitesRes.websites, subRes.subscription);
+      } catch (err) {
+        if (!silent) {
+          setError(
+            err instanceof ApiClientError
+              ? err.message
+              : 'Failed to load websites'
+          );
+        }
+      } finally {
+        if (!silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [onWebsitesLoaded]
+  );
 
   const userId = user?.id;
   useEffect(() => {
     if (!authLoading && userId) {
-      void loadData();
+      void loadData(false);
     }
   }, [authLoading, userId, loadData]);
+
+  // Auto-refresh dashboard status while any website audit is queued, running, or freshly added
+  const nowMs = Date.now();
+  const hasActiveAudit = websites.some(
+    (w) =>
+      !w.id.startsWith('optimistic_') &&
+      (w.lastRunStatus === 'queued' ||
+        w.lastRunStatus === 'running' ||
+        (w.status === 'active' &&
+          w.lastRunAt === null &&
+          nowMs - new Date(w.createdAt).getTime() < 90_000))
+  );
+
+  useEffect(() => {
+    if (authLoading || !userId || !hasActiveAudit) return;
+    const timer = setInterval(() => {
+      void loadData(true);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [authLoading, userId, hasActiveAudit, loadData]);
 
   const openCreateModal = () => {
     setEditingSite(null);

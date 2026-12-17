@@ -58,7 +58,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
     features: [
       'Up to 10 active websites',
       'Hourly scheduled audits (1h)',
-      'AI-powered optimisation suggestions',
+      'AI-powered optimization suggestions',
       'Full SEO, speed & accessibility scoring',
     ],
   },
@@ -76,7 +76,7 @@ export const PLANS: Record<PlanId, PlanDefinition> = {
       'Unlimited active websites',
       'Every 15 minutes scheduled audits',
       'Priority background job queue',
-      'AI-powered optimisation suggestions',
+      'AI-powered optimization suggestions',
     ],
   },
 };

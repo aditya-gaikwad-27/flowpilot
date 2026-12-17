@@ -181,6 +181,12 @@ export default function WebsiteDetailPage() {
 
   const report = detail?.report ?? null;
   const suggestions = detail?.suggestions ?? null;
+  const pagespeedCheck = report?.checks.find((c) => c.id === 'pagespeed_vitals');
+  const pagespeedSkipped =
+    Boolean(report) &&
+    (!pagespeedCheck ||
+      pagespeedCheck.status === 'skipped' ||
+      pagespeedCheck.status === 'error');
 
   return (
     <AppShell
@@ -285,9 +291,14 @@ export default function WebsiteDetailPage() {
               </p>
               <ScoreGauge score={report?.overallScore ?? null} />
               {report && (
-                <p className="mt-3 text-center text-xs text-ink-muted">
-                  Fetched {new Date(report.fetchedAt).toLocaleString()}
-                </p>
+                <div className="mt-3 space-y-1 text-center text-xs text-ink-muted">
+                  <p>Fetched {new Date(report.fetchedAt).toLocaleString()}</p>
+                  {pagespeedSkipped && (
+                    <p className="text-[11px] text-status-warning">
+                      Excludes skipped PageSpeed Core Web Vitals
+                    </p>
+                  )}
+                </div>
               )}
             </Card>
 
@@ -299,13 +310,17 @@ export default function WebsiteDetailPage() {
                 <div className="mt-3 grid gap-3 sm:grid-cols-5">
                   {(
                     [
-                      ['SEO', report.categoryScores.seo],
-                      ['Perf', report.categoryScores.performance],
-                      ['A11y', report.categoryScores.accessibility],
-                      ['Content', report.categoryScores.content],
-                      ['Tech', report.categoryScores.technical],
-                    ] as Array<[string, number | null]>
-                  ).map(([label, val]) => (
+                      ['SEO', report.categoryScores.seo, false],
+                      [
+                        'Perf',
+                        pagespeedSkipped ? null : report.categoryScores.performance,
+                        pagespeedSkipped,
+                      ],
+                      ['A11y', report.categoryScores.accessibility, false],
+                      ['Content', report.categoryScores.content, false],
+                      ['Tech', report.categoryScores.technical, false],
+                    ] as Array<[string, number | null, boolean]>
+                  ).map(([label, val, isCwvSkipped]) => (
                     <div
                       key={label}
                       className="rounded-brand border border-surface-border bg-surface-page p-2.5"
@@ -313,8 +328,18 @@ export default function WebsiteDetailPage() {
                       <span className="text-[11px] font-semibold uppercase text-ink-muted">
                         {label}
                       </span>
-                      <p className="mt-1 text-lg font-bold text-navy">
-                        {val !== null ? val : 'N/A'}
+                      <p
+                        className={`mt-1 font-bold ${
+                          isCwvSkipped
+                            ? 'text-xs text-status-warning'
+                            : 'text-lg text-navy'
+                        }`}
+                      >
+                        {isCwvSkipped
+                          ? 'Not measured'
+                          : val !== null
+                            ? val
+                            : 'N/A'}
                       </p>
                       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-surface-muted">
                         <div
@@ -322,6 +347,11 @@ export default function WebsiteDetailPage() {
                           style={{ width: `${val ?? 0}%` }}
                         />
                       </div>
+                      {isCwvSkipped && (
+                        <p className="mt-1 text-[10px] leading-tight text-ink-muted">
+                          PageSpeed key unset; TTFB/size in checks
+                        </p>
+                      )}
                     </div>
                   ))}
                 </div>

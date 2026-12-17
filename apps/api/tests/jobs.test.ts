@@ -109,7 +109,25 @@ describe('Phase 6: Background jobs, scheduler, locking, retries, and coalescing'
       .set('Authorization', `Bearer ${user.token}`);
     expect(runNowRes.status).toBe(202);
     expect(runNowRes.body.data.run.status).toBe('queued');
+    expect(runNowRes.body.data.alreadyInProgress).toBe(false);
     const runId = runNowRes.body.data.run.id as string;
+
+    // Duplicate manual run-now or scheduler tick while active must not create a 2nd job
+    const dupRunNowRes = await request(app)
+      .post(`/api/v1/websites/${site._id.toString()}/run-now`)
+      .set('Authorization', `Bearer ${user.token}`);
+    expect(dupRunNowRes.status).toBe(202);
+    expect(dupRunNowRes.body.data.alreadyInProgress).toBe(true);
+    expect(dupRunNowRes.body.data.run.id).toBe(runId);
+
+    const dupTickRes = await runSchedulerTick(new Date(Date.now() + 86400_000));
+    expect(dupTickRes.enqueued).toBe(0);
+    expect(
+      await AuditRunModel.countDocuments({
+        websiteId: site._id,
+        status: { $in: ['queued', 'running'] },
+      })
+    ).toBe(1);
 
     // Process the queued job with worker
     const outcome = await processNextAvailableJob(new Date(), {

@@ -41,7 +41,9 @@ export default function BillingPage() {
   const { pushToast } = useToast();
 
   const [subscription, setSubscription] = useState<SubscriptionDto | null>(null);
-  const [providerMode, setProviderMode] = useState<'mock' | 'razorpay'>('mock');
+  const [providerMode, setProviderMode] = useState<'mock' | 'razorpay' | null>(
+    null
+  );
   const [loading, setLoading] = useState(true);
   const [busyPlan, setBusyPlan] = useState<PlanId | null>(null);
   const [cancelling, setCancelling] = useState(false);
@@ -251,25 +253,33 @@ export default function BillingPage() {
   return (
     <AppShell eyebrow="Subscription & Limits" title="Billing & Plans">
       <div className="space-y-6">
-        {/* Amber Test Mode Banner */}
-        <div className="flex items-start gap-3 rounded-xl border border-amber-accent/60 bg-amber-bg/90 p-4 text-xs text-ink-primary shadow-sm">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning" />
-          <div className="space-y-1">
-            <p className="font-semibold text-navy">
-              Billing Provider Mode:{' '}
-              {providerMode === 'razorpay'
-                ? 'Razorpay Test Mode'
-                : 'Mock Billing Provider (Zero-Setup Fallback)'}
-            </p>
-            <p className="text-ink-secondary">
-              All transactions run in test mode with zero real money. Cancellation
-              policy: subscriptions with an active billing period remain active
-              until period end; mock/no-period cancellations revert to the Free
-              plan immediately and pause excess websites (keeping the oldest 1
-              active).
+        {/* Provider Mode Banner (wait until real provider resolves to prevent flip-flop) */}
+        {loading || providerMode === null ? (
+          <div className="h-20 animate-pulse rounded-xl border border-surface-border bg-surface-muted/70 px-4 py-4">
+            <p className="text-xs font-medium text-ink-muted">
+              Loading billing configuration…
             </p>
           </div>
-        </div>
+        ) : (
+          <div className="flex items-start gap-3 rounded-xl border border-amber-accent/60 bg-amber-bg/90 p-4 text-xs text-ink-primary shadow-sm">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-status-warning" />
+            <div className="space-y-1">
+              <p className="font-semibold text-navy">
+                Billing Provider Mode:{' '}
+                {providerMode === 'razorpay'
+                  ? 'Razorpay Test Mode'
+                  : 'Mock Billing Provider (Zero-Setup Fallback)'}
+              </p>
+              <p className="text-ink-secondary">
+                All transactions run in test mode with zero real money.
+                Cancellation policy: subscriptions with an active billing period
+                remain active until period end; mock/no-period cancellations
+                revert to the Free plan immediately and pause excess websites
+                (keeping the oldest 1 active).
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Current Plan Summary */}
         {loading || !subscription ? (

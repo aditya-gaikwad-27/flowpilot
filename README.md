@@ -73,13 +73,16 @@ npm run dev:web
 ## Billing & AI Modes (Zero-Cost / Zero-Key Ready)
 
 ### Payment Testing
-- **Mock Mode (Default when `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` are blank)**:
-  1. Sign in and visit **Billing & Plan** (`/billing`).
-  2. Click **Subscribe to Pro** or **Subscribe to Business**.
-  3. A **Mock Test-Mode Checkout** modal opens with **Simulate Payment Success** and **Simulate Payment Failure** buttons—both emit signed webhook payloads processed by the exact same server-side webhook handler.
-- **Razorpay Test Mode (Optional)**:
-  1. Set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in `.env` from your Razorpay Test Dashboard.
-  2. Checkout opens the hosted Razorpay test modal; callbacks are verified via HMAC SHA-256 and webhooks at `POST /api/v1/billing/webhook` verify `X-Razorpay-Signature`.
+- **Razorpay Test Mode (Active on Live Production Deployment)**:
+  1. When `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` are set (as on `https://flowpilot-fodr.onrender.com`), `/billing` launches Razorpay Test Mode Checkout.
+  2. Callbacks (`POST /api/v1/billing/razorpay/verify`) and webhooks (`POST /api/v1/billing/webhook`) verify HMAC SHA-256 signatures and process events idempotently.
+- **Mock Billing Fallback (Zero-Key Local Dev)**:
+  1. When `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are unset, FlowPilot automatically falls back to `MockBillingProvider`.
+  2. `/billing` opens the **Mock Test-Mode Checkout** modal with **Simulate Payment Success** and **Simulate Payment Failure** buttons—both emit signed webhook payloads processed by the exact same server-side webhook handler.
+
+### PageSpeed Insights & Core Web Vitals
+- Core Web Vitals (`pagespeed_vitals`) runs **only** when `PAGESPEED_API_KEY` is configured on the backend.
+- When `PAGESPEED_API_KEY` is unset, `pagespeed_vitals` is recorded as `status: 'skipped'` and excluded from the overall score denominator, and the report UI's **Perf** category card displays **`Not measured`** (with measured TTFB & HTML size shown in **Measured Checks** below) rather than presenting a skipped check as `100`.
 
 ### AI Suggestions
 - Set any free-tier key (`GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENROUTER_API_KEY`) in `.env` and set `AI_PROVIDER=auto`.
@@ -178,7 +181,8 @@ A `render.yaml` Blueprint is included at the repository root. Because `apps/api`
   - **Do not hardcode `PORT`** on Render — Render injects `PORT` automatically at runtime.
 - **Optional Env Vars on Render**:
   - `AI_PROVIDER=auto` + `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENROUTER_API_KEY` (falls back automatically to `RuleBasedFallbackProvider` if missing or rate-limited)
-  - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Test Mode keys; if unset, Mock Billing Mode stays active)
+  - `PAGESPEED_API_KEY` *(free Google PageSpeed Insights API key; when unset, Core Web Vitals is marked `skipped` / `Not measured`)*
+  - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Test Mode keys; active on live Render deployment)
 - **Razorpay Webhook URL (if using Razorpay Test Mode)**:
   - Set Webhook URL in Razorpay Dashboard → **Webhooks** to:
     `https://<your-render-service>.onrender.com/api/v1/billing/webhook`
@@ -204,7 +208,7 @@ A `render.yaml` Blueprint is included at the repository root. Because `apps/api`
 ## API Overview (`/api/v1`)
 
 - **Health**: `GET /health`, `GET /ready`
-- **Auth**: `POST /auth/signup`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`, `GET /auth/dev-outbox` (non-prod only)
+- **Auth**: `POST /auth/signup`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET /auth/me`
 - **Billing**: `GET /billing/plans`, `GET /billing/my-subscription`, `POST /billing/checkout`, `POST /billing/change-plan`, `POST /billing/cancel`, `POST /billing/mock/complete`, `POST /billing/razorpay/verify`, `POST /billing/webhook`
 - **Websites & Runs**: `GET/POST /websites`, `GET/PATCH/DELETE /websites/:id`, `POST /websites/:id/pause`, `POST /websites/:id/resume`, `POST /websites/:id/run-now`, `GET /websites/:id/runs`, `GET /runs/:runId`
 - **Admin**: `GET /admin/users`, `PATCH /admin/users/:id/status`, `GET /admin/overview`
