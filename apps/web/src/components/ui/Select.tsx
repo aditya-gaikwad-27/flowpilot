@@ -130,7 +130,7 @@ export function Select<T extends string | number = string>({
         <ul
           role="listbox"
           aria-labelledby={controlId}
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-xl border border-surface-border bg-white p-1.5 shadow-xl"
+          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-xl border border-surface-border bg-white p-1.5 pb-0.5 shadow-xl"
         >
           {options.map((option) => {
             const isSelected = option.value === value;
@@ -149,7 +149,7 @@ export function Select<T extends string | number = string>({
                     onChange(option.value);
                     setOpen(false);
                   }}
-                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                  className={`flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 mb-1 text-left text-sm transition ${
                     option.disabled
                       ? 'cursor-not-allowed bg-surface-page/60 text-ink-muted'
                       : isSelected
