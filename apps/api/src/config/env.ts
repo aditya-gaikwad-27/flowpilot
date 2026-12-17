@@ -64,6 +64,9 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional().default(''),
   SMTP_PASS: z.string().optional().default(''),
   SMTP_FROM: z.string().default('no-reply@flowpilot.local'),
+
+  SEED_ADMIN_EMAIL: z.string().optional().default(''),
+  SEED_ADMIN_PASSWORD: z.string().optional().default(''),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

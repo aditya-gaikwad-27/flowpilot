@@ -198,7 +198,7 @@ describe('Phase 2: Authentication, token rotation, password reset, and admin RBA
     expect(forbiddenRes.status).toBe(403);
 
     // Create admin directly in DB
-    const adminHash = await bcrypt.hash('AdminPass123!', 10);
+    const adminHash = await bcrypt.hash('TestSuiteAdmin99!', 10);
     await UserModel.create({
       email: 'admin@example.com',
       name: 'Admin User',
@@ -210,7 +210,7 @@ describe('Phase 2: Authentication, token rotation, password reset, and admin RBA
 
     const adminLogin = await request(app).post('/api/v1/auth/login').send({
       email: 'admin@example.com',
-      password: 'AdminPass123!',
+      password: 'TestSuiteAdmin99!',
     });
     const adminToken = adminLogin.body.data.accessToken as string;
 

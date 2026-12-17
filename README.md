@@ -29,8 +29,8 @@ flowchart LR
 
 ### 1. Install Dependencies & Build Shared Package
 ```bash
-git clone <your-repo-url>
-cd FlowPilot
+git clone https://github.com/aditya-gaikwad-27/flowpilot.git
+cd flowpilot
 cp .env.example .env
 npm install
 npm run build:shared
@@ -43,10 +43,11 @@ docker compose up -d
 *(Or set `MONGODB_URI` in `.env` to your MongoDB Atlas M0 URI or local `mongod` URI.)*
 
 ### 3. Seed Demo Data
-Creates an admin user, a demo user on Pro plan, and one real website (`https://example.com`) with **no fabricated audit reports**:
+Creates the demo user on the Pro plan and one real website (`https://example.com`) with **no fabricated audit reports**:
 ```bash
 npm run seed
 ```
+*(Optional: to seed or rotate a local admin user, pass `SEED_ADMIN_EMAIL` and a 12+ char `SEED_ADMIN_PASSWORD` via environment variables; admin creation is skipped when unset.)*
 
 ### 4. Run Development Servers
 In two terminals (or run `ENABLE_WORKER=true` in the API process as configured in `.env.example`):
@@ -61,12 +62,13 @@ npm run dev:web
 
 ---
 
-## Seeded Test Accounts (Local Dev / Assessment Only)
+## Seeded Test Account (Assessment Demo Only)
 
 | Role | Email | Password | Plan |
 | --- | --- | --- | --- |
 | Demo User | `demo@flowpilot.local` | `DemoPass123!` | Pro |
-| Admin | `admin@flowpilot.local` | `AdminPass123!` | Business |
+
+> Admin credentials are never published in documentation or seeded with hardcoded defaults. Pass `SEED_ADMIN_EMAIL` and `SEED_ADMIN_PASSWORD` explicitly when running `npm run seed` to create or rotate an admin account.
 
 ---
 
@@ -85,6 +87,7 @@ npm run dev:web
 - When `PAGESPEED_API_KEY` is unset, `pagespeed_vitals` is recorded as `status: 'skipped'` and excluded from the overall score denominator, and the report UI's **Perf** category card displays **`Not measured`** (with measured TTFB & HTML size shown in **Measured Checks** below) rather than presenting a skipped check as `100`.
 
 ### AI Suggestions
+- **Live deployment**: **Gemini (`gemini-3.1-flash-lite`)** is the AI provider configured on the live deployment; **Groq**, **OpenRouter**, and the deterministic **rule-based fallback** are supported alternatives.
 - Set any free-tier key (`GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENROUTER_API_KEY`) in `.env` and set `AI_PROVIDER=auto`.
 - If no AI key is provided (or if an external provider fails/rate-limits), FlowPilot automatically uses `RuleBasedFallbackProvider`, generating structured steps from the saved audit issues and labelling them clearly in the UI as **Rule-based analysis (fallback)**.
 - Free-plan users see the full audit report and an upgrade prompt; AI suggestions are blocked server-side on the Free plan.
@@ -130,6 +133,8 @@ npm run dev:web
 | `SMTP_USER` | `""` | Optional SMTP username |
 | `SMTP_PASS` | `""` | Optional SMTP password |
 | `SMTP_FROM` | `no-reply@flowpilot.local` | Sender address for outbound emails |
+| `SEED_ADMIN_EMAIL` | `""` | Optional email for admin creation/rotation via `npm run seed` |
+| `SEED_ADMIN_PASSWORD` | `""` | Optional 12+ char password for admin creation/rotation via `npm run seed` |
 | `NEXT_PUBLIC_API_URL` | `http://localhost:4000/api/v1` | Frontend API base URL (accepts base URL with or without `/api/v1`) |
 | `NEXT_PUBLIC_APP_NAME` | `FlowPilot` | Public display name in frontend |
 
@@ -161,7 +166,7 @@ npm run build
 1. Create a free **M0** cluster on MongoDB Atlas.
 2. Under **Database Access**, create a database user with **Read and write to any database** permissions.
 3. Under **Network Access**, add IP address `0.0.0.0/0` (required for Render/Vercel dynamic outbound IPs).
-4. Click **Connect → Drivers** and copy the `mongodb+srv://...` connection string (replace `<db_password>` and include `/flowpilot` before `?retryWrites=...`).
+4. Click **Connect → Drivers** and copy the `mongodb+srv://...` connection string (replace the DB password placeholder and include `/flowpilot` before `?retryWrites=...`).
 
 ### 2. Backend — Render (Free Web Service)
 A `render.yaml` Blueprint is included at the repository root. Because `apps/api` depends on the workspace package `@flowpilot/shared`, use the monorepo root (`.`):
@@ -185,17 +190,17 @@ A `render.yaml` Blueprint is included at the repository root. Because `apps/api`
   - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Test Mode keys; active on live Render deployment)
 - **Razorpay Webhook URL (if using Razorpay Test Mode)**:
   - Set Webhook URL in Razorpay Dashboard → **Webhooks** to:
-    `https://<your-render-service>.onrender.com/api/v1/billing/webhook`
+    `https://flowpilot-fodr.onrender.com/api/v1/billing/webhook`
   - Select events: `payment.captured`, `order.paid`, `payment.failed`, `subscription.charged`, `subscription.cancelled`, `subscription.updated`, and set `RAZORPAY_WEBHOOK_SECRET` on Render to the exact same secret.
 
 ### 3. Frontend — Vercel (Hobby Free Tier)
 1. Import the GitHub repository in Vercel and set **Root Directory** to `apps/web` (`apps/web/vercel.json` builds `@flowpilot/shared` and Next.js automatically).
 2. Set environment variable:
-   - `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com` *(or with `/api/v1` suffix)*
+   - `NEXT_PUBLIC_API_URL=https://flowpilot-fodr.onrender.com/api/v1` *(or base URL without `/api/v1`)*
 3. Deploy, copy the live Vercel URL, set `FRONTEND_URL` and `CORS_ORIGIN` on Render to that exact URL, and redeploy the backend.
 
 ### 4. Seeding & Test Payments on Live Deployment
-- **Sign Up or Seed**: On the live deployment (`https://flowpilot-sigma-sand.vercel.app/signup`), you can create any fresh Free-plan account directly. To seed the demo accounts (`demo@flowpilot.local` / `DemoPass123!` on Pro, `admin@flowpilot.local` / `AdminPass123!` on Business), run `npm run seed` locally with `MONGODB_URI` pointing to Atlas (never commit `.env`).
+- **Sign Up or Demo Login**: On the live deployment (`https://flowpilot-sigma-sand.vercel.app`), sign in with the seeded Pro demo account (`demo@flowpilot.local` / `DemoPass123!`) or register any fresh Free-plan account at `/signup`. To re-seed or rotate an admin user against Atlas, run `npm run seed` locally with `MONGODB_URI`, `SEED_ADMIN_EMAIL`, and `SEED_ADMIN_PASSWORD` in your shell environment (never commit `.env`).
 - **Razorpay Test Mode (Active on Live Deployment)**:
   1. Sign in at `https://flowpilot-sigma-sand.vercel.app` and open **Billing & Plans** (`/billing`).
   2. Click **Subscribe to Pro** or **Subscribe to Business** to launch Razorpay Test Mode checkout.
@@ -218,7 +223,7 @@ A `render.yaml` Blueprint is included at the repository root. Because `apps/api`
 ## Project Structure
 
 ```text
-FlowPilot/
+flowpilot/
 ├── apps/
 │   ├── api/                 # Express API, Mongoose models, audit crawler, scheduler, worker
 │   └── web/                 # Next.js App Router frontend
@@ -234,20 +239,20 @@ FlowPilot/
 
 ---
 
-## Submission Checklist & Screen Recording Script (Prepared for Review)
+## Submission Checklist & Screen Recording Script
 
-### Pre-Submission Checklist
-- [ ] Live Vercel frontend URL verified with working test credentials (`demo@flowpilot.local` / `DemoPass123!`)
-- [ ] Backend deployed on Render/Railway with MongoDB Atlas M0 and `FRONTEND_URL` / `NEXT_PUBLIC_API_URL` paired
-- [ ] Test payment flow verified (Mock checkout buttons or Razorpay test card instructions)
-- [ ] Public GitHub repo pushed with green `.github/workflows/ci.yml`
-- [ ] `README.md`, `DECISIONS.md`, and `SECURITY.md` present at repo root
+### Submission Checklist
+- [x] Live Vercel frontend URL verified (`https://flowpilot-sigma-sand.vercel.app/`) with working demo credentials (`demo@flowpilot.local` / `DemoPass123!`)
+- [x] Backend deployed on Render (`https://flowpilot-fodr.onrender.com`) with MongoDB Atlas M0 and `FRONTEND_URL` / `NEXT_PUBLIC_API_URL` paired
+- [x] Test payment flow verified (Razorpay Test Mode active on live deployment using `success@razorpay`; Mock checkout fallback in local dev)
+- [x] Public GitHub repo pushed with `.github/workflows/ci.yml` passing lint, typecheck, tests, and build
+- [x] `README.md`, `DECISIONS.md`, and `SECURITY.md` complete at repo root
 - [ ] 2–4 minute screen recording uploaded (link ready)
-- [ ] Email ready to send to `hr@edgelinktechnology.com` with subject `Technical Assessment — MERN Stack Developer — Aditya Gaikwad`
+- [ ] Submission email sent to `hr@edgelinktechnology.com` with subject `Technical Assessment — MERN Stack Developer — Aditya Gaikwad`
 
 ### 2–4 Minute Screen Recording Script
 1. **0:00–0:30 — Sign up & Auth**: Open FlowPilot landing page, sign up a fresh account (or log in), briefly point out access token in memory + `httpOnly` refresh cookie security model.
-2. **0:30–1:15 — Test-Mode Subscription**: Navigate to **Billing & Plan**, subscribe to **Pro** via Mock Checkout (or Razorpay test mode), demonstrate the webhook state transition activating Pro limits (10 sites, hourly schedule, AI enabled).
-3. **1:15–1:45 — Add a Real Website**: Go to **Websites**, add `https://example.com` (mention DNS/SSRF validation & URL normalization), show next scheduled audit time.
-4. **1:45–2:30 — Background Job & Audit Report**: Click **Run audit now**, show the `queued` → `running` → `succeeded` state transition from the background worker, inspect measured checks, score gauge, and issues list.
-5. **2:30–3:15 — AI Suggestions & Plan Enforcement**: Show the **Optimization Suggestions** panel (labelled with active AI provider or rule-based fallback), then briefly show Admin panel (`/admin`) or Free-plan restriction enforcement.
+2. **0:30–1:15 — Test-Mode Subscription**: Navigate to **Billing & Plan**, subscribe to **Pro** via Razorpay test mode (`success@razorpay`) or Mock Checkout locally, demonstrating the webhook state transition activating Pro limits (10 sites, hourly schedule, AI enabled).
+3. **1:15–1:45 — Add a Real Website**: Go to **Dashboard / Websites**, add `https://example.com` (mention DNS/SSRF validation & URL normalization), show next scheduled audit time.
+4. **1:45–2:30 — Background Job & Audit Report**: Click **Run**, show the `queued` → `running` → `succeeded` auto-refresh state transition from the background worker, inspect measured checks, score gauge, and issues list.
+5. **2:30–3:15 — AI Suggestions & Plan Enforcement**: Show the **AI Optimization Suggestions** panel (labelled `AI: gemini (gemini-3.1-flash-lite)` on live or rule-based fallback locally) and mention Free-plan enforcement.

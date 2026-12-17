@@ -41,6 +41,7 @@ Implemented in `apps/api/src/utils/urlValidator.ts` and invoked both when saving
 - Request body size capped at `1mb`.
 - Strict Zod input validation on all auth, billing, website, and admin payloads.
 - Rate limiting (`express-rate-limit`) applied to `/auth/*` and `/websites/:id/run-now`.
+- **Admin Credential Isolation**: Admin accounts are never published in documentation or seeded with hardcoded defaults; when seeded, admin email/password must be supplied via private environment variables (`SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`).
 - All secrets loaded exclusively from environment variables; `.env` is gitignored.
 
 ---
@@ -51,3 +52,4 @@ Implemented in `apps/api/src/utils/urlValidator.ts` and invoked both when saving
 2. **Cross-Origin Cookie Deployment (`SameSite=None`)**: When the Next.js frontend is hosted on Vercel and the Express API on Render (different eTLD+1 domains), the refresh cookie uses `SameSite=None; Secure`. Some privacy-focused browsers block third-party cookies by default; deploying both under subdomains of the same parent domain (e.g., `app.example.com` + `api.example.com`) or proxying `/api/v1/*` via Next.js rewrites allows `SameSite=Lax` everywhere.
 3. **In-Memory Rate Limiter**: `express-rate-limit` currently uses the default in-memory store, which resets on process restart and does not share counters across multiple API replicas.
 4. **Mocked Email Outbox**: `MockEmailProvider` stores password-reset emails in the internal `EmailOutbox` MongoDB collection rather than sending real SMTP mail; no outbox endpoint is exposed in production (`NODE_ENV=production`) or in the UI.
+5. **Shared Demo Assessment Account**: The seeded Pro demo user (`demo@flowpilot.local`) uses a documented non-admin password so reviewers can explore Pro features without setup, while admin credentials are strictly env-seeded (`SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`) and never published. Shared demo/test accounts should be rotated or disabled once assessment review is complete.
