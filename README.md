@@ -147,9 +147,10 @@ npm run build
 ## Free-Tier Deployment Guide
 
 ### Live URLs
-- **Frontend (Vercel)**: *Pending deployment — update with live `https://<app>.vercel.app` URL after Step 4*
-- **Backend (Render)**: *Pending deployment — update with live `https://<service>.onrender.com` URL after Step 3*
-- **Health Check**: `GET https://<service>.onrender.com/health` (and `GET /api/v1/health`) → `200 OK`
+- **Frontend (Vercel)**: `https://flowpilot-sigma-sand.vercel.app`
+- **Backend (Render)**: `https://flowpilot-fodr.onrender.com`
+- **Health Check**: [`https://flowpilot-fodr.onrender.com/health`](https://flowpilot-fodr.onrender.com/health) (and `/api/v1/health`) → `200 OK`
+- **Razorpay Webhook URL**: `https://flowpilot-fodr.onrender.com/api/v1/billing/webhook`
 
 > **Render Free-Tier Sleep Note**: Free Render web services spin down after 15 minutes of inactivity. The **first request after sleep takes 30–60 seconds** while the Node service wakes up. FlowPilot automatically recovers stale locks and coalesces overdue schedules into a single catch-up audit on wake-up, so exact 15-minute timing is best-effort on free tiers.
 
@@ -190,8 +191,13 @@ A `render.yaml` Blueprint is included at the repository root. Because `apps/api`
 3. Deploy, copy the live Vercel URL, set `FRONTEND_URL` and `CORS_ORIGIN` on Render to that exact URL, and redeploy the backend.
 
 ### 4. Seeding & Test Payments on Live Deployment
-- To seed the demo accounts (`demo@flowpilot.local` / `DemoPass123!` and `admin@flowpilot.local` / `AdminPass123!`) against Atlas, run locally with `MONGODB_URI` pointing to Atlas (never commit `.env`), or sign up a fresh user on `/signup`.
-- In **Billing & Plans** (`/billing`), use **Simulate Payment Success** / **Simulate Payment Failure** when Mock Mode is active, or Razorpay Test Mode checkout cards/UPI when Razorpay test keys are configured.
+- **Sign Up or Seed**: On the live deployment (`https://flowpilot-sigma-sand.vercel.app/signup`), you can create any fresh Free-plan account directly. To seed the demo accounts (`demo@flowpilot.local` / `DemoPass123!` on Pro, `admin@flowpilot.local` / `AdminPass123!` on Business), run `npm run seed` locally with `MONGODB_URI` pointing to Atlas (never commit `.env`).
+- **Razorpay Test Mode (Active on Live Deployment)**:
+  1. Sign in at `https://flowpilot-sigma-sand.vercel.app` and open **Billing & Plans** (`/billing`).
+  2. Click **Subscribe to Pro** or **Subscribe to Business** to launch Razorpay Test Mode checkout.
+  3. Complete payment with Razorpay test UPI (`success@razorpay`) or any Razorpay test card/netbanking success option.
+  4. Both the signed callback (`POST /api/v1/billing/razorpay/verify`) and webhook (`POST https://flowpilot-fodr.onrender.com/api/v1/billing/webhook`) activate the subscription idempotently.
+- **Mock Billing Fallback**: When `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` are unset, `/billing` opens the built-in **Mock Test-Mode Checkout** modal with **Simulate Payment Success** and **Simulate Payment Failure** buttons.
 
 ---
 
