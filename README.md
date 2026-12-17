@@ -161,8 +161,8 @@ npm run build
 
 ### 2. Backend — Render (Free Web Service)
 A `render.yaml` Blueprint is included at the repository root. Because `apps/api` depends on the workspace package `@flowpilot/shared`, use the monorepo root (`.`):
-- **Root Directory**: `.` *(if you set Root Directory to `apps/api`, use `cd ../.. && npm ci && npm run build:shared && npm run build --workspace=apps/api` as Build Command and `npm run start` as Start Command)*
-- **Build Command**: `npm ci && npm run build:shared && npm run build --workspace=apps/api`
+- **Root Directory**: `.` *(if you set Root Directory to `apps/api`, use `cd ../.. && npm ci --include=dev && npm run build:shared && npm run build --workspace=apps/api` as Build Command and `npm run start` as Start Command)*
+- **Build Command**: `npm ci --include=dev && npm run build:shared && npm run build --workspace=apps/api`
 - **Start Command**: `npm run start --workspace=apps/api`
 - **Health Check Path**: `/health` (also exposed at `/api/v1/health`)
 - **Required Env Vars on Render**:
