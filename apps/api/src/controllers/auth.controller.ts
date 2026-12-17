@@ -1,5 +1,5 @@
 import type { CookieOptions, Request, Response } from 'express';
-import { env } from '../config/env';
+import { env, getAllowedOrigins } from '../config/env';
 import type { AuthenticatedRequest } from '../middleware/auth.middleware';
 import { authService } from '../services/auth.service';
 import { listDevOutboxEmails } from '../services/email.service';
@@ -10,7 +10,8 @@ export const REFRESH_COOKIE_NAME = 'fp_refresh_token';
 function refreshCookieOptions(): CookieOptions {
   const isProdSecure =
     env.COOKIE_SECURE ||
-    (env.NODE_ENV === 'production' && env.FRONTEND_URL.startsWith('https://'));
+    (env.NODE_ENV === 'production' &&
+      getAllowedOrigins().some((origin) => origin.startsWith('https://')));
   return {
     httpOnly: true,
     secure: isProdSecure,

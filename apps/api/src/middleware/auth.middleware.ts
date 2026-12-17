@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { PublicUser, UserRole } from '@flowpilot/shared';
-import { env } from '../config/env';
+import { env, getAllowedOrigins } from '../config/env';
 import { toPublicUser, userRepository } from '../repositories/user.repository';
 import { authService } from '../services/auth.service';
 import { AppError } from '../utils/apiResponse';
@@ -71,12 +71,12 @@ export function verifyTrustedOrigin(
   _res: Response,
   next: NextFunction
 ): void {
-  const expectedOrigin = new URL(env.FRONTEND_URL).origin;
+  const allowedOrigins = getAllowedOrigins();
   const originHeader = req.headers.origin;
   const refererHeader = req.headers.referer;
 
   if (originHeader) {
-    if (originHeader !== expectedOrigin) {
+    if (!allowedOrigins.includes(originHeader)) {
       next(new AppError(403, 'INVALID_ORIGIN', 'Untrusted request origin'));
       return;
     }
@@ -87,7 +87,7 @@ export function verifyTrustedOrigin(
   if (refererHeader) {
     try {
       const refOrigin = new URL(refererHeader).origin;
-      if (refOrigin !== expectedOrigin) {
+      if (!allowedOrigins.includes(refOrigin)) {
         next(new AppError(403, 'INVALID_ORIGIN', 'Untrusted request referer'));
         return;
       }

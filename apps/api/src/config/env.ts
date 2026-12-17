@@ -10,6 +10,7 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   FRONTEND_URL: z.string().url().default('http://localhost:3000'),
+  CORS_ORIGIN: z.string().optional().default(''),
   API_BASE_URL: z.string().url().default('http://localhost:4000'),
   MONGODB_URI: z.string().min(1).default('mongodb://localhost:27017/flowpilot'),
 
@@ -76,3 +77,20 @@ export function loadEnv(overrides: Record<string, string | undefined> = {}): Env
 }
 
 export const env: EnvConfig = loadEnv();
+
+export function getAllowedOrigins(config: EnvConfig = env): string[] {
+  const rawEntries = [
+    config.FRONTEND_URL,
+    ...config.CORS_ORIGIN.split(',').map((item) => item.trim()),
+  ].filter(Boolean);
+
+  const origins = new Set<string>();
+  for (const entry of rawEntries) {
+    try {
+      origins.add(new URL(entry).origin);
+    } catch {
+      // Ignore malformed optional CORS entries
+    }
+  }
+  return Array.from(origins);
+}
