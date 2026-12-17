@@ -6,12 +6,10 @@ services:
     rootDir: .
     buildCommand: npm ci && npm run build:shared && npm run build --workspace=apps/api
     startCommand: npm run start --workspace=apps/api
-    healthCheckPath: /api/v1/health
+    healthCheckPath: /health
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PORT
-        value: 4000
       - key: ENABLE_WORKER
         value: true
       - key: COOKIE_SECURE
@@ -19,6 +17,8 @@ services:
       - key: MONGODB_URI
         sync: false
       - key: FRONTEND_URL
+        sync: false
+      - key: CORS_ORIGIN
         sync: false
       - key: JWT_ACCESS_SECRET
         generateValue: true
@@ -30,6 +30,8 @@ services:
         sync: false
       - key: RAZORPAY_WEBHOOK_SECRET
         sync: false
+      - key: AI_PROVIDER
+        value: auto
       - key: GROQ_API_KEY
         sync: false
       - key: GEMINI_API_KEY

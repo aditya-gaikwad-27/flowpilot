@@ -94,12 +94,15 @@ npm run dev:web
 | --- | --- | --- |
 | `NODE_ENV` | `development` | `development`, `test`, or `production` |
 | `PORT` | `4000` | Express API port |
-| `FRONTEND_URL` | `http://localhost:3000` | Allowed CORS & CSRF origin |
+| `FRONTEND_URL` | `http://localhost:3000` | Primary allowed CORS & CSRF origin |
+| `CORS_ORIGIN` | `""` | Optional comma-separated additional allowed CORS/CSRF origins (set to Vercel URL in prod) |
+| `API_BASE_URL` | `http://localhost:4000` | Public base URL of the Express API |
 | `MONGODB_URI` | `mongodb://localhost:27017/flowpilot` | Local MongoDB or Atlas M0 URI |
 | `JWT_ACCESS_SECRET` | dev default | 32+ char secret for access JWTs |
 | `JWT_REFRESH_SECRET` | dev default | 32+ char secret for refresh config |
 | `JWT_ACCESS_EXPIRES_IN` | `15m` | Access token TTL |
 | `JWT_REFRESH_EXPIRES_DAYS` | `7` | Refresh cookie & DB TTL |
+| `PASSWORD_RESET_EXPIRES_MINUTES` | `30` | Password reset token TTL in minutes |
 | `COOKIE_SECURE` | `false` | Set `true` in HTTPS production (`SameSite=None; Secure`) |
 | `ENABLE_WORKER` | `true` | Run scheduler/worker inside API process |
 | `WORKER_POLL_INTERVAL_MS` | `5000` | Worker queue poll interval |
@@ -110,10 +113,22 @@ npm run dev:web
 | `RAZORPAY_WEBHOOK_SECRET` | `""` | Optional Razorpay webhook HMAC secret |
 | `AI_PROVIDER` | `auto` | `auto`, `groq`, `gemini`, `openrouter`, or `fallback` |
 | `GROQ_API_KEY` | `""` | Optional Groq free API key |
+| `GROQ_MODEL` | `llama-3.1-8b-instant` | Groq model identifier |
 | `GEMINI_API_KEY` | `""` | Optional Google Gemini free API key |
+| `GEMINI_MODEL` | `gemini-3.1-flash-lite` | Gemini model identifier |
 | `OPENROUTER_API_KEY` | `""` | Optional OpenRouter free API key |
+| `OPENROUTER_MODEL` | `meta-llama/llama-3.1-8b-instruct:free` | OpenRouter model identifier |
 | `PAGESPEED_API_KEY` | `""` | Optional Google PageSpeed Insights key |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:4000/api/v1` | Frontend API base URL |
+| `AUDIT_USER_AGENT` | `FlowPilotAudit/1.0` | HTTP User-Agent used by the website audit crawler |
+| `AUDIT_TIMEOUT_MS` | `10000` | Audit fetch timeout in milliseconds |
+| `EMAIL_PROVIDER` | `mock` | `mock` (DB outbox) or `smtp` |
+| `SMTP_HOST` | `""` | Optional SMTP host |
+| `SMTP_PORT` | `587` | Optional SMTP port |
+| `SMTP_USER` | `""` | Optional SMTP username |
+| `SMTP_PASS` | `""` | Optional SMTP password |
+| `SMTP_FROM` | `no-reply@flowpilot.local` | Sender address for outbound emails |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:4000/api/v1` | Frontend API base URL (accepts base URL with or without `/api/v1`) |
+| `NEXT_PUBLIC_APP_NAME` | `FlowPilot` | Public display name in frontend |
 
 ---
 
@@ -131,22 +146,52 @@ npm run build
 
 ## Free-Tier Deployment Guide
 
+### Live URLs
+- **Frontend (Vercel)**: *Pending deployment — update with live `https://<app>.vercel.app` URL after Step 4*
+- **Backend (Render)**: *Pending deployment — update with live `https://<service>.onrender.com` URL after Step 3*
+- **Health Check**: `GET https://<service>.onrender.com/health` (and `GET /api/v1/health`) → `200 OK`
+
+> **Render Free-Tier Sleep Note**: Free Render web services spin down after 15 minutes of inactivity. The **first request after sleep takes 30–60 seconds** while the Node service wakes up. FlowPilot automatically recovers stale locks and coalesces overdue schedules into a single catch-up audit on wake-up, so exact 15-minute timing is best-effort on free tiers.
+
 ### 1. Database — MongoDB Atlas M0 (Free)
-1. Create a free M0 cluster on MongoDB Atlas and allow network access (`0.0.0.0/0` for Render/Railway dynamic IPs).
-2. Copy the SRV connection string into `MONGODB_URI`.
+1. Create a free **M0** cluster on MongoDB Atlas.
+2. Under **Database Access**, create a database user with **Read and write to any database** permissions.
+3. Under **Network Access**, add IP address `0.0.0.0/0` (required for Render/Vercel dynamic outbound IPs).
+4. Click **Connect → Drivers** and copy the `mongodb+srv://...` connection string (replace `<db_password>` and include `/flowpilot` before `?retryWrites=...`).
 
 ### 2. Backend — Render (Free Web Service)
-A `render.yaml` Blueprint is included at the repository root:
+A `render.yaml` Blueprint is included at the repository root. Because `apps/api` depends on the workspace package `@flowpilot/shared`, use the monorepo root (`.`):
+- **Root Directory**: `.` *(if you set Root Directory to `apps/api`, use `cd ../.. && npm ci && npm run build:shared && npm run build --workspace=apps/api` as Build Command and `npm run start` as Start Command)*
 - **Build Command**: `npm ci && npm run build:shared && npm run build --workspace=apps/api`
 - **Start Command**: `npm run start --workspace=apps/api`
-- **Health Check Path**: `/api/v1/health`
-- **Env Vars**: `NODE_ENV=production`, `ENABLE_WORKER=true`, `COOKIE_SECURE=true`, `MONGODB_URI`, `FRONTEND_URL` (your Vercel URL), `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` (+ optional Razorpay/AI keys).
-- *Note*: Free Render web services sleep after 15 minutes of inactivity; FlowPilot automatically recovers stale locks and coalesces overdue schedules into a single catch-up audit on wake-up, so exact 15-minute timing is best-effort on free tiers.
+- **Health Check Path**: `/health` (also exposed at `/api/v1/health`)
+- **Required Env Vars on Render**:
+  - `NODE_ENV=production`
+  - `ENABLE_WORKER=true`
+  - `COOKIE_SECURE=true` *(forces `Secure; SameSite=None` on the `httpOnly` refresh cookie at `Path=/api/v1/auth`)*
+  - `MONGODB_URI` *(MongoDB Atlas M0 SRV string)*
+  - `JWT_ACCESS_SECRET` *(32+ char random secret)*
+  - `JWT_REFRESH_SECRET` *(32+ char random secret)*
+  - `FRONTEND_URL` *(exact `https://...vercel.app` URL, no trailing slash)*
+  - `CORS_ORIGIN` *(exact `https://...vercel.app` URL)*
+  - **Do not hardcode `PORT`** on Render — Render injects `PORT` automatically at runtime.
+- **Optional Env Vars on Render**:
+  - `AI_PROVIDER=auto` + `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENROUTER_API_KEY` (falls back automatically to `RuleBasedFallbackProvider` if missing or rate-limited)
+  - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` (Test Mode keys; if unset, Mock Billing Mode stays active)
+- **Razorpay Webhook URL (if using Razorpay Test Mode)**:
+  - Set Webhook URL in Razorpay Dashboard → **Webhooks** to:
+    `https://<your-render-service>.onrender.com/api/v1/billing/webhook`
+  - Select events: `payment.captured`, `order.paid`, `payment.failed`, `subscription.charged`, `subscription.cancelled`, `subscription.updated`, and set `RAZORPAY_WEBHOOK_SECRET` on Render to the exact same secret.
 
 ### 3. Frontend — Vercel (Hobby Free Tier)
-1. Import the GitHub repository in Vercel and set **Root Directory** to `apps/web` (config provided in `apps/web/vercel.json`).
-2. Set `NEXT_PUBLIC_API_URL` to `https://<your-render-service>.onrender.com/api/v1`.
-3. Deploy and set `FRONTEND_URL` on Render to the deployed Vercel origin.
+1. Import the GitHub repository in Vercel and set **Root Directory** to `apps/web` (`apps/web/vercel.json` builds `@flowpilot/shared` and Next.js automatically).
+2. Set environment variable:
+   - `NEXT_PUBLIC_API_URL=https://<your-render-service>.onrender.com` *(or with `/api/v1` suffix)*
+3. Deploy, copy the live Vercel URL, set `FRONTEND_URL` and `CORS_ORIGIN` on Render to that exact URL, and redeploy the backend.
+
+### 4. Seeding & Test Payments on Live Deployment
+- To seed the demo accounts (`demo@flowpilot.local` / `DemoPass123!` and `admin@flowpilot.local` / `AdminPass123!`) against Atlas, run locally with `MONGODB_URI` pointing to Atlas (never commit `.env`), or sign up a fresh user on `/signup`.
+- In **Billing & Plans** (`/billing`), use **Simulate Payment Success** / **Simulate Payment Failure** when Mock Mode is active, or Razorpay Test Mode checkout cards/UPI when Razorpay test keys are configured.
 
 ---
 
