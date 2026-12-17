@@ -1,7 +1,11 @@
 import type { ApiResponse, PublicUser } from '@flowpilot/shared';
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000/api/v1';
+function resolveApiBase(raw?: string): string {
+  const trimmed = (raw || 'http://localhost:4000/api/v1').replace(/\/+$/, '');
+  return trimmed.endsWith('/api/v1') ? trimmed : `${trimmed}/api/v1`;
+}
+
+const API_BASE = resolveApiBase(process.env.NEXT_PUBLIC_API_URL);
 
 let inMemoryAccessToken: string | null = null;
 let refreshPromise: Promise<{ accessToken: string; user: PublicUser } | null> | null =
@@ -36,7 +40,7 @@ export async function refreshSession(): Promise<{
   }
   refreshPromise = (async () => {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
+    const timer = setTimeout(() => controller.abort(), 65000);
     try {
       const res = await fetch(`${API_BASE}/auth/refresh`, {
         method: 'POST',
