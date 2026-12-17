@@ -2,6 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
+
 :root {
   --color-navy: #183059;
   --color-navy-dark: #0D1B35;
